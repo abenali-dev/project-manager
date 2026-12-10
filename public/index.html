@@ -53,7 +53,7 @@ async function addM(){const n=$('#mn').value.trim();if(!n)return;await api('POST
 async function updM(m,k,v){await api('PUT','/'+msel+'/milestones/'+m,{[k]:v});load()}
 async function delM(m){await api('DELETE','/'+msel+'/milestones/'+m);load()}
 const msort=l=>[...(l||[])].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
-function mcls(m){if(m.done)return 'd-done';const n=daysLeft(m.date);return n===null?'d-none':n<0?'d-red':n<=5?'d-yel':'d-grn'}
+function mcls(m){if(m.done)return 'd-done';const n=daysLeft(m.date);return n===null?'d-none':n<0?'d-yel':n<=5?'d-yel':'d-grn'}
 function mtxt(m){if(m.done)return 'Achieved';const n=daysLeft(m.date);return n===null?'No date':n<0?`${-n} day${n===-1?'':'s'} late`:n===0?'Today':`${n} day${n===1?'':'s'} left`}
 function milestonesBlock(p,edit){const L=msort(p.milestones);
  return `<div class=ms>${L.map(m=>`<div class="mc ${mcls(m)}"><div class=md>${esc(m.date||'-')}</div><div class=mn>${m.done?'&#10003; ':''}${esc(m.name)}</div><div class=mt>${mtxt(m)}</div></div>`).join('')||'<span class=muted>No milestone defined. Add them in Project parameters.</span>'}</div>`}
