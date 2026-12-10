@@ -1,0 +1,1 @@
+{"name":"project-manager","version":"1.0.0","scripts":{"start":"node server.js"},"description":"","main":"server.js","keywords":[],"author":"","license":"ISC","type":"commonjs","dependencies":{"pdfkit":"^0.21.0"}}

@@ -1,0 +1,123 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Project Manager</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f4f5f7;color:#1c2330;display:flex;height:100vh}
+aside{width:260px;background:#1c2330;color:#fff;padding:16px;overflow:auto}aside h2{margin:0 0 12px;font-size:16px}
+.proj{padding:10px;border-radius:6px;cursor:pointer;margin-bottom:4px;color:#cbd2e0}.proj.on,.proj:hover{background:#2e3a52;color:#fff}
+.proj small{display:block;opacity:.7}main{flex:1;padding:24px;overflow:auto}
+input,select,textarea,button{font:inherit;padding:7px 9px;border:1px solid #ccd;border-radius:6px}
+button{background:#5b5bd6;color:#fff;border:0;cursor:pointer}button.g{background:#e6e8ee;color:#333}button.d{background:none;color:#c33;padding:2px 6px}
+aside input{width:100%;margin-bottom:6px}aside button{width:100%}
+.bar{height:10px;background:#dde;border-radius:5px;overflow:hidden;margin:8px 0 16px}.bar i{display:block;height:100%;background:#2fb170}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.row input{flex:1;min-width:120px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #eee}th{background:#fafbfc;font-size:12px;color:#667}
+.p-high{color:#c33;font-weight:600}.p-medium{color:#c80}.p-low{color:#2a7}.over{color:#c33}.done td.t{text-decoration:line-through;opacity:.5}
+.stats{display:flex;gap:12px;margin:12px 0}.stats div{background:#fff;padding:10px 16px;border-radius:8px}.stats b{font-size:20px;display:block}
+h1{margin:0}.muted{color:#778}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}.chart{background:#fff;border-radius:8px;padding:14px}.chart h3{margin:0 0 12px;font-size:14px}
+.cr{display:flex;align-items:center;gap:8px;margin-bottom:8px}.cl{width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct{flex:1;height:18px;background:#eceef4;border-radius:4px;overflow:hidden}.ct i{display:block;height:100%;background:#5b5bd6}
+.chart:last-child .ct i{background:#2fb170}
+@media print{aside,.noprint{display:none}body{display:block;height:auto;background:#fff}main{padding:0;overflow:visible}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.pie{display:flex;gap:20px;align-items:center}.pc{width:160px;height:160px;border-radius:50%;flex:none}.lg{margin:4px 0}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.hist{display:flex;align-items:flex-end;gap:14px;height:210px;border-bottom:1px solid #ccd}.hc{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;max-width:90px}.hb{width:100%;border-radius:4px 4px 0 0}.hc span{font-size:12px;margin-top:4px;text-align:center;word-break:break-word}
+.hist+*{}
+.left{white-space:nowrap}.left.d-red{color:#d62d20;font-weight:700;background:#fdecea}.left.d-yel{color:#7a5b00;background:#fff3c4}.left.d-grn{color:#1b7a46;background:#e3f6ec}
+aside{display:flex;flex-direction:column}.brand{margin-bottom:18px;background:#fff;border-radius:8px;padding:6px 8px}.brand img{display:block;width:100%;height:auto}.plogo{height:46px;display:none}
+.wm,.pwm{font:800 26px/1 Arial,sans-serif;letter-spacing:.14em;color:#fff}.by{margin-top:auto;padding-top:18px;font-size:12px;color:#9aa3b8}
+.phead{display:none}
+@media print{.plogo{display:block}.phead{display:block;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #1c2330}.pwm{color:#1c2330}.phead h2{margin:8px 0 0}.phead p{margin:2px 0;color:#667}.noprint2{display:none}
+ table input,table select{border:0;background:none;padding:0;appearance:none;-webkit-appearance:none;width:100%}table input[type=date]::-webkit-calendar-picker-indicator{display:none}tr{break-inside:avoid}}
+tr.rdone td,tr.rdone td.left{background:#c9efd8!important;color:#14693a!important;font-weight:inherit}tr.rdone td.left{font-weight:600}
+tr.rdone input,tr.rdone select{background:transparent;border-color:#8fd2ab;color:#14693a}tr.rdone .bar{background:#a6dfbd}
+.ms{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.mc{background:#fff;border-radius:8px;padding:10px 14px;min-width:150px;border-top:5px solid #aab;box-shadow:0 1px 2px #0001}
+.mc .md{font-size:12px;color:#667}.mc .mn{font-weight:600;margin:3px 0}.mc .mt{font-size:12px;font-weight:600}
+.mc.d-red{border-color:#d62d20}.mc.d-red .mt{color:#d62d20}.mc.d-yel{border-color:#e0b400}.mc.d-yel .mt{color:#7a5b00}.mc.d-grn{border-color:#2fb170}.mc.d-grn .mt{color:#1b7a46}.mc.d-done{border-color:#2fb170;background:#e3f6ec}.mc.d-done .mt{color:#14693a}
+td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
+.mc.d-red{background:#fdecea;border:1px solid #d62d20;border-top:5px solid #d62d20}.mc.d-red .mt,.mc.d-red .mn{color:#d62d20;font-weight:700}
+.mc.d-yel{background:#fff3c4;border:1px solid #e0b400;border-top:5px solid #e0b400}.mc.d-grn{background:#e3f6ec;border:1px solid #2fb170;border-top:5px solid #2fb170}
+.mc.d-done{background:#c9efd8;border:1px solid #2fb170;border-top:5px solid #14693a}
+.ico{height:1.1em;width:1.1em;vertical-align:-.2em;margin-right:8px;filter:invert(1);mix-blend-mode:screen}.ico.dark{filter:none;mix-blend-mode:multiply;height:.9em;width:.9em}
+</style></head><body>
+<aside><div class=brand><img src="/logo.png" alt="ALSTOM" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wm',textContent:'ALSTOM'}))"></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
+<main id=main></main>
+<script>
+let P=[],C=[],cur=null,tab='plan',q='',msel=null;const $=s=>document.querySelector(s);
+const api=(m,u,b)=>fetch('/api'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){P=await api('GET','');C=await api('GET','/contacts');if(!P.find(p=>p.id===cur))cur=P[0]?.id;render()}
+async function addP(){const n=$('#pn').value.trim();if(!n)return;const p=await api('POST','',{name:n,description:$('#pd').value,responsible:$('#pr').value,country:$('#pk').value});cur=p.id;tab='plan';load()}
+async function updP(i,k,v){await api('PUT','/'+i,{[k]:v});load()}
+async function delPi(i){if(confirm('Delete this project and its actions?')){await api('DELETE','/'+i);load()}}
+async function addM(){const n=$('#mn').value.trim();if(!n)return;await api('POST','/'+msel+'/milestones',{name:n,date:$('#md').value});load()}
+async function updM(m,k,v){await api('PUT','/'+msel+'/milestones/'+m,{[k]:v});load()}
+async function delM(m){await api('DELETE','/'+msel+'/milestones/'+m);load()}
+const msort=l=>[...(l||[])].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+function mcls(m){if(m.done)return 'd-done';const n=daysLeft(m.date);return n===null?'d-none':n<0?'d-red':n<=5?'d-yel':'d-grn'}
+function mtxt(m){if(m.done)return 'Achieved';const n=daysLeft(m.date);return n===null?'No date':n<0?`${-n} day${n===-1?'':'s'} late`:n===0?'Today':`${n} day${n===1?'':'s'} left`}
+function milestonesBlock(p,edit){const L=msort(p.milestones);
+ return `<div class=ms>${L.map(m=>`<div class="mc ${mcls(m)}"><div class=md>${esc(m.date||'-')}</div><div class=mn>${m.done?'&#10003; ':''}${esc(m.name)}</div><div class=mt>${mtxt(m)}</div></div>`).join('')||'<span class=muted>No milestone defined. Add them in Project parameters.</span>'}</div>`}
+function paramsView(){const opt=v=>`<option value="">-</option>`+C.map(c=>`<option ${c.name===v?'selected':''}>${esc(c.name)}</option>`).join('');
+ $('#main').innerHTML=`<h1><img class="ico dark" src=/gear.png alt="">Project parameters</h1><p class=muted>Create and edit the projects. Responsibles come from the Participants table.</p>
+ <div class=row><input id=pn placeholder="New project name"><input id=pd placeholder="Description"><select id=pr>${opt('')}</select><input id=pk placeholder="Country"><button onclick=addP()>Add project</button></div>
+ <table><tr><th>Project name<th>Description<th>Responsible of the project<th>Country<th></tr>${P.map(p=>`<tr><td><input value="${esc(p.name)}" onchange="updP('${p.id}','name',this.value)" style="width:100%"><td><input value="${esc(p.description)}" onchange="updP('${p.id}','description',this.value)" style="width:100%">
+ <td><select onchange="updP('${p.id}','responsible',this.value)" style="width:100%">${opt(p.responsible)}</select><td><input value="${esc(p.country)}" onchange="updP('${p.id}','country',this.value)" style="width:100%"><td><button class=d onclick="delPi('${p.id}')">✕</button></tr>`).join('')||'<tr><td colspan=5 class=muted>No project yet.</tr>'}</table>${msBlock()}`}
+function msBlock(){if(!P.length)return '';if(!P.find(p=>p.id===msel))msel=P[0].id;const p=P.find(x=>x.id===msel);
+ return `<h2 style="margin-top:30px">Planning &amp; Milestones</h2><p class=muted>Define the milestones of a project. They appear on its page and in its PDF.</p>
+ <p>Project: <select onchange="msel=this.value;render()">${P.map(x=>`<option value="${x.id}" ${x.id===msel?'selected':''}>${esc(x.name)}</option>`).join('')}</select></p>
+ <div class=row><input id=mn placeholder="Milestone name (e.g. Kick-off, Design review, Delivery)"><input id=md type=date style="max-width:160px;flex:none"><button onclick=addM()>Add milestone</button></div>
+ <table><tr><th style="width:60px">Achieved<th>Milestone<th>Date<th>Status<th></tr>${msort(p.milestones).map(m=>`<tr><td><input type=checkbox ${m.done?'checked':''} onchange="updM('${m.id}','done',this.checked)"><td><input value="${esc(m.name)}" onchange="updM('${m.id}','name',this.value)" style="width:100%"><td><input type=date value="${esc(m.date)}" onchange="updM('${m.id}','date',this.value)"><td class="left ${mcls(m)}">${mtxt(m)}<td><button class=d onclick="delM('${m.id}')">✕</button></tr>`).join('')||'<tr><td colspan=5 class=muted>No milestone yet.</tr>'}</table>`}
+async function addA(){const t=$('#at').value.trim();if(!t)return;await api('POST','/'+cur+'/actions',{subject:t,responsible:$('#ar').value,comments:$('#ac').value,due:$('#ad').value,progress:$('#ag').value});load()}
+async function upd(a,k,v){await api('PUT','/'+cur+'/actions/'+a,{[k]:v});load()}
+async function addC(){const n=$('#cn').value.trim();if(!n)return;await api('POST','/contacts',{name:n,email:$('#ce').value});load()}
+async function updC(i,k,v){await api('PUT','/contacts/'+i,{[k]:v});load()}
+async function delC(i){await api('DELETE','/contacts/'+i);load()}
+function mail(to,subj,body){return 'mailto:'+encodeURIComponent(to).replace(/%40/g,'@').replace(/%2C/g,',')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)}
+function lines(p,list){return list.map(a=>`- ${a.subject} (${a.progress}%)${a.comments?' - '+a.comments:''}`).join('\n')}
+function reportFor(p,name){const l=p.actions.filter(a=>a.responsible===name);return mail((C.find(c=>c.name===name)||{}).email||'',`Meeting report - ${p.name}`,`Hello ${name},\n\nActions assigned to you (${p.name}):\n${lines(p,l)||'(none)'}\n\nBest regards`)}
+function reportAll(p){const to=C.filter(c=>c.email&&p.actions.some(a=>a.responsible===c.name)).map(c=>c.email).filter((e,i,x)=>x.indexOf(e)===i).join(',');return mail(to,`Meeting report - ${p.name}`,`Hello,\n\nReport for ${p.name}:\n\n`+C.concat([{name:''}]).filter(c=>p.actions.some(a=>a.responsible===c.name)).map(c=>`${c.name||'Unassigned'}:\n${lines(p,p.actions.filter(a=>a.responsible===c.name))}`).join('\n\n')+'\n\nBest regards')}
+function contactsView(){$('#main').innerHTML=`<h1>Participants</h1><p class=muted>People who can be assigned as responsible, with the email used to send them the report.</p>
+ <div class=row><input id=cn placeholder="Name"><input id=ce type=email placeholder="Email address"><button onclick=addC()>Add</button></div>
+ <table><tr><th>Name<th>Email<th></tr>${C.map(c=>`<tr><td><input value="${esc(c.name)}" onchange="updC('${c.id}','name',this.value)" style="width:100%"><td><input type=email value="${esc(c.email)}" onchange="updC('${c.id}','email',this.value)" style="width:100%"><td><button class=d onclick="delC('${c.id}')">✕</button></tr>`).join('')||'<tr><td colspan=3 class=muted>No participants yet.</tr>'}</table>`}
+async function delA(a){await api('DELETE','/'+cur+'/actions/'+a);load()}
+async function delP(){if(confirm('Delete this project?')){await api('DELETE','/'+cur);cur=null;load()}}
+function daysLeft(d){if(!d)return null;return Math.round((new Date(d+'T00:00:00')-new Date(new Date().toISOString().slice(0,10)+'T00:00:00'))/864e5)}
+function leftCell(d){const n=daysLeft(d);if(n===null)return '<td>';const c=n<1?'d-red':n<=5?'d-yel':'d-grn';return `<td class="left ${c}">${n} day${Math.abs(n)===1?'':'s'}${n<0?' (overdue)':''}`}
+function filt(){const s=q.toLowerCase();document.querySelectorAll('tr[data-s]').forEach(t=>t.style.display=t.dataset.s.includes(s)?'':'none')}
+function reportsView(){
+ const R=P.map(p=>({n:p.name,c:p.actions.length,d:p.actions.filter(a=>a.progress>=100).length,pc:p.actions.length?Math.round(p.actions.reduce((s,a)=>s+a.progress,0)/p.actions.length):0}));
+ const chart=(t,k,max,unit)=>`<div class=chart><h3>${t}</h3>${R.map(x=>`<div class=cr><span class=cl>${esc(x.n)}</span><div class=ct><i style="width:${max?x[k]/max*100:0}%"></i></div><b>${x[k]}${unit}</b></div>`).join('')||'<p class=muted>No project.</p>'}</div>`;
+ const all=P.flatMap(p=>p.actions),pal=['#5b5bd6','#2fb170','#e8a33d','#d9534f','#3aa7c9','#a05bd6','#8a8f99','#e06aa0'];
+ const names=[...new Set(all.map(a=>a.responsible||'Unassigned'))];
+ const AC=names.map((n,i)=>{const l=all.filter(a=>(a.responsible||'Unassigned')===n);return{n,c:l.length,pc:Math.round(l.reduce((s,a)=>s+a.progress,0)/l.length),col:pal[i%pal.length]}});
+ let acc=0;const stops=AC.map(x=>{const s=acc/all.length*100;acc+=x.c;return `${x.col} ${s}% ${acc/all.length*100}%`}).join(',');
+ const actors=AC.length?`<div class=charts><div class=chart><h3>Actions per actor (pie chart)</h3><div class=pie><div class=pc style="background:conic-gradient(${stops})"></div><div>${AC.map(x=>`<div class=lg><i style="background:${x.col}"></i>${esc(x.n)}: <b>${x.c}</b> (${Math.round(x.c/all.length*100)}%)</div>`).join('')}</div></div></div>
+ <div class=chart><h3>% of advancement per actor (histogram)</h3><div class=hist>${AC.map(x=>`<div class=hc><b>${x.pc}%</b><div class=hb style="height:${x.pc*1.6}px;background:${x.col}"></div><span>${esc(x.n)}</span></div>`).join('')}</div></div></div>`:'';
+ const tc=R.reduce((s,x)=>s+x.c,0);
+ $('#main').innerHTML=`<div class=phead><img class=plogo src="/logo.png" alt="ALSTOM"><h2>Global report</h2></div><div style="display:flex;justify-content:space-between" class=noprint><h1>Global report</h1><a href="/api/report/global" target="_blank" download><button>Export PDF</button></a></div>
+ <p class=muted>Generated on ${new Date().toISOString().slice(0,10)} - ${R.length} projects, ${tc} actions</p>
+ <table><tr><th>Project<th>Actions<th>Completed (100%)<th>% of advancement</tr>${R.map(x=>`<tr><td>${esc(x.n)}<td>${x.c}<td>${x.d}<td>${x.pc}%</tr>`).join('')||'<tr><td colspan=4 class=muted>No project.</tr>'}</table>
+ <div class=charts>${chart('Number of actions per project','c',Math.max(1,...R.map(x=>x.c)),'')}${chart('% of advancement per project','pc',100,'%')}</div>
+ <h2 style="margin-top:28px">Per actor</h2>${actors||'<p class=muted>No actions yet.</p>'}`}
+function list(){$('#list').innerHTML=`<div class="proj ${tab==='params'?'on':''}" onclick="tab='params';render()"><img class=ico src=/gear.png alt="">Project parameters</div><div class="proj ${tab==='reports'?'on':''}" onclick="tab='reports';render()"><img class=ico src=/report-icon.png alt="">Global report</div><div class="proj ${tab==='contacts'?'on':''}" onclick="tab='contacts';render()">Participants &amp; emails</div><hr style="border-color:#2e3a52">`+P.map(p=>{const d=p.actions.filter(a=>a.progress>=100).length;return `<div class="proj ${p.id===cur&&tab==='plan'?'on':''}" onclick="cur='${p.id}';tab='plan';q='';render()">${esc(p.name)}<small>${d}/${p.actions.length} actions done</small></div>`}).join('')}
+function render(){
+ list();if(tab==='params')return paramsView();if(tab==='reports')return reportsView();if(tab==='contacts')return contactsView();
+ const p=P.find(x=>x.id===cur);if(!p){$('#main').innerHTML='<h1>Welcome</h1><p class=muted>Create a project on the left to start an action plan.</p>';return}
+ const A=p.actions,pct=A.length?Math.round(A.reduce((s,a)=>s+a.progress,0)/A.length):0;
+ const names=[...new Set([...C.map(c=>c.name),...A.map(a=>a.responsible).filter(Boolean)])];
+ const sel=a=>`<select onchange="upd('${a.id}','responsible',this.value)" style="width:100%"><option value="">-</option>${names.map(n=>`<option ${n===a.responsible?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+ const involved=names.filter(n=>A.some(a=>a.responsible===n));
+ const ed=(a,k)=>`<input value="${esc(a[k])}" onchange="upd('${a.id}','${k}',this.value)" style="width:100%">`;
+ $('#main').innerHTML=`<div class=phead><img class=plogo src="/logo.png" alt="ALSTOM"><h2>Action plan - ${esc(p.name)}</h2><p>${esc(p.description)}</p><p>Responsible: ${esc(p.responsible||'-')} - Country: ${esc(p.country||'-')}</p><p>Generated on ${new Date().toISOString().slice(0,10)} - overall advancement ${pct}%</p></div>
+ <div class=noprint style="display:flex;justify-content:space-between"><h1>${esc(p.name)}</h1><span><a href="/api/report/${p.id}?q=${encodeURIComponent(q)}" target="_blank" download><button>Export action plan (PDF)</button></a> <button class=g onclick=delP()>Delete project</button></span></div>
+ <p class=muted>${esc(p.description)}</p><p class=muted>Responsible: <b>${esc(p.responsible||'-')}</b> &nbsp;|&nbsp; Country: <b>${esc(p.country||'-')}</b></p><div class=bar><i style="width:${pct}%"></i></div><p class=muted>Overall advancement: <b>${pct}%</b></p>
+ <h3>Planning &amp; Milestones</h3>${milestonesBlock(p)}
+ <h3 class=noprint>Action plan</h3><input class=noprint id=q placeholder="Filter by subject..." value="${esc(q)}" oninput="q=this.value;filt()" style="width:300px;margin-bottom:10px"><div class="row noprint"><input id=at placeholder="Subject"><select id=ar><option value="">Responsible</option>${C.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select><input id=ac placeholder="Comments">
+ <input id=ad type=date title="Due date" style="max-width:150px"><input id=ag type=number min=0 max=100 value=0 style="max-width:80px;flex:none" title="% of advancement"><button onclick=addA()>Add</button></div>
+ <table><tr><th>Creation date<th>Subject<th>Comments<th>Responsible<th>Due date<th>Days left<th>% of advancement<th></tr>${A.map(a=>`<tr class="${a.progress>=100?'rdone':''}" data-s="${esc(a.subject.toLowerCase())}"><td>${esc(a.created)}<td>${ed(a,'subject')}<td>${ed(a,'comments')}<td>${sel(a)}
+ <td><input type=date value="${esc(a.due)}" onchange="upd('${a.id}','due',this.value)" class=due>${leftCell(a.due)}<td style="min-width:150px"><div style="display:flex;gap:6px;align-items:center"><input type=number min=0 max=100 value=${a.progress} onchange="upd('${a.id}','progress',this.value)" style="width:62px">%<div class=bar style="flex:1;margin:0"><i style="width:${a.progress}%"></i></div></div>
+ <td><button class=d onclick="delA('${a.id}')">✕</button></tr>`).join('')||'<tr><td colspan=8 class=muted>No actions yet.</tr>'}</table>
+ <div class=noprint><h3>Send the report</h3><p class=muted>Only responsibles with at least one assigned action are listed. Opens your email app with the report prefilled.</p>
+ <table><tr><th>Responsible<th>Email<th>Actions<th></tr>${involved.map(n=>{const c=C.find(x=>x.name===n);return `<tr><td>${esc(n)}<td>${c&&c.email?esc(c.email):'<span class=over>no email - add it in Participants</span>'}<td>${A.filter(a=>a.responsible===n).length}<td><a href="${reportFor(p,n)}"><button>Send report</button></a></tr>`}).join('')||'<tr><td colspan=4 class=muted>No action assigned to a responsible yet.</tr>'}</table>
+ ${involved.length?`<p><a href="${reportAll(p)}"><button>Send one grouped report to all ${involved.length} responsible${involved.length>1?'s':''}</button></a></p>`:''}</div>`;filt()}
+load();
+</script></body></html>
