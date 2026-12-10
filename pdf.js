@@ -75,7 +75,7 @@ function projectPdf(p,q=''){
   if(ML.length){doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text('Planning & Milestones');doc.moveDown(.3);
     table(doc,[{h:'Milestone',w:30},{h:'Date',w:10},{h:'Status',w:14}],ML.map(m=>{const n=daysLeft(m.date);
       const st=m.done?'Achieved':n===null?'No date':n<0?`${-n} day(s) late`:n===0?'Today':`${n} day(s) left`;
-      const bg=m.done?'#c9efd8':n===null?undefined:n<0?'#fdecea':n<=5?'#fff3c4':'#e3f6ec',col=m.done?'#14693a':n===null?undefined:n<0?'#d62d20':n<=5?'#7a5b00':'#1b7a46';
+      const bg=m.done?'#c9efd8':n===null?undefined:n<0?'#fff3c4':n<=5?'#fff3c4':'#e3f6ec',col=m.done?'#14693a':n===null?undefined:n<0?'#7a5b00':n<=5?'#7a5b00':'#1b7a46';
       return [m.name,m.date||'',{text:st,bg,color:col,bold:true}]}));
     doc.moveDown(1);doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text('Action plan',doc.page.margins.left);doc.moveDown(.3);}
   const rows=A.map(a=>{const n=daysLeft(a.due),done=a.progress>=100;
