@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Login - Project Manager</title>
+<style>*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f4f5f7;color:#1c2330;display:flex;height:100vh;align-items:center;justify-content:center}
+form{background:#fff;padding:32px;border-radius:10px;width:320px;box-shadow:0 4px 20px #0001}img{display:block;max-width:160px;margin:0 auto 16px;background:#1c2330;padding:8px;border-radius:6px}
+h1{font-size:18px;text-align:center;margin:0 0 16px}label{display:block;font-size:12px;color:#667;margin:10px 0 4px}
+input,button{width:100%;font:inherit;padding:9px 10px;border:1px solid #ccd;border-radius:6px}button{background:#5b5bd6;color:#fff;border:0;cursor:pointer;margin-top:16px}
+#e{color:#c33;margin-top:10px;min-height:18px;text-align:center}</style></head><body>
+<form id=f><img src="/logo.png" alt="" onerror="this.remove()"><h1>Login</h1>
+<label>ID</label><input id=i autocomplete=username autofocus required>
+<label>Password</label><input id=p type=password autocomplete=current-password required>
+<button>Sign in</button><div id=e></div></form>
+<script>f.onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:i.value,password:p.value})});
+if(r.ok)location.reload();else document.getElementById('e').textContent=(await r.json()).error||'Error'}</script></body></html>

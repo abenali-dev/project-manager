@@ -38,11 +38,11 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
 .mc.d-done{background:#c9efd8;border:1px solid #2fb170;border-top:5px solid #14693a}
 .ico{height:1.1em;width:1.1em;vertical-align:-.2em;margin-right:8px;filter:invert(1);mix-blend-mode:screen}.ico.dark{filter:none;mix-blend-mode:multiply;height:.9em;width:.9em}
 </style></head><body>
-<aside><div class=brand><img src="/logo.png" alt="ALSTOM" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wm',textContent:'ALSTOM'}))"></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
+<aside><div class=brand><img src="/logo.png" alt="ALSTOM" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wm',textContent:'ALSTOM'}))"></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div><button class=g style="margin-top:8px" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.reload())">Log out</button></aside>
 <main id=main></main>
 <script>
 let P=[],C=[],cur=null,tab='plan',q='',msel=null;const $=s=>document.querySelector(s);
-const api=(m,u,b)=>fetch('/api'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+const api=(m,u,b)=>fetch('/api'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>{if(r.status===401){location.reload();return new Promise(()=>{})}return r.json()});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function load(){P=await api('GET','');C=await api('GET','/contacts');if(!P.find(p=>p.id===cur))cur=P[0]?.id;render()}
 async function addP(){const n=$('#pn').value.trim();if(!n)return;const p=await api('POST','',{name:n,description:$('#pd').value,responsible:$('#pr').value,country:$('#pk').value});cur=p.id;tab='plan';load()}
