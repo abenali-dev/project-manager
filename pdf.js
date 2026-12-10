@@ -68,6 +68,9 @@ function projectPdf(p,q=''){
   const doc=new PDFDocument({size:'A4',layout:'landscape',margin:36,bufferPages:true});
   const A=p.actions.filter(a=>(a.subject||'').toLowerCase().includes(q.toLowerCase()));
   header(doc,'Action plan - '+p.name,[p.description||'',`Responsible: ${p.responsible||'-'}   |   Country: ${p.country||'-'}`,`Generated on ${today()}   |   Overall advancement: ${avg(p.actions)}%   |   ${A.length} action(s)${q?` (filter: "${q}")`:''}`].filter(Boolean));
+  for(const [t,v] of [['Meeting participants',p.attendees],['Notes',p.notes]])if(v&&v.trim()){
+    doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text(t,doc.page.margins.left);doc.moveDown(.2);
+    doc.font('Helvetica').fontSize(9).fillColor('#334').text(v.trim(),{width:doc.page.width-doc.page.margins.left-doc.page.margins.right});doc.moveDown(.8)}
   const ML=[...(p.milestones||[])].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
   if(ML.length){doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text('Planning & Milestones');doc.moveDown(.3);
     table(doc,[{h:'Milestone',w:30},{h:'Date',w:10},{h:'Status',w:14}],ML.map(m=>{const n=daysLeft(m.date);
