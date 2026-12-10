@@ -38,11 +38,11 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
 .mc.d-done{background:#c9efd8;border:1px solid #2fb170;border-top:5px solid #14693a}
 .ico{height:1.1em;width:1.1em;vertical-align:-.2em;margin-right:8px;filter:invert(1);mix-blend-mode:screen}.ico.dark{filter:none;mix-blend-mode:multiply;height:.9em;width:.9em}
 </style></head><body>
-<aside><div class=brand><img src="/logo.png" alt="ALSTOM" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wm',textContent:'ALSTOM'}))"></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
+<aside><div class=brand><img src="/logo.png" alt="ALSTOM" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wm',textContent:'ALSTOM'}))"></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div><button class=g style="margin-top:8px" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.reload())">Log out</button></aside>
 <main id=main></main>
 <script>
 let P=[],C=[],cur=null,tab='plan',q='',msel=null;const $=s=>document.querySelector(s);
-const api=(m,u,b)=>fetch('/api'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+const api=(m,u,b)=>fetch('/api'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>{if(r.status===401){location.reload();return new Promise(()=>{})}return r.json()});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function load(){P=await api('GET','');C=await api('GET','/contacts');if(!P.find(p=>p.id===cur))cur=P[0]?.id;render()}
 async function addP(){const n=$('#pn').value.trim();if(!n)return;const p=await api('POST','',{name:n,description:$('#pd').value,responsible:$('#pr').value,country:$('#pk').value});cur=p.id;tab='plan';load()}
@@ -75,7 +75,7 @@ function mail(to,subj,body){return 'mailto:'+encodeURIComponent(to).replace(/%40
 function lines(p,list){return list.map(a=>`- ${a.subject} (${a.progress}%)${a.comments?' - '+a.comments:''}`).join('\n')}
 function reportFor(p,name){const l=p.actions.filter(a=>a.responsible===name);return mail((C.find(c=>c.name===name)||{}).email||'',`Meeting report - ${p.name}`,`Hello ${name},\n\nActions assigned to you (${p.name}):\n${lines(p,l)||'(none)'}\n\nBest regards`)}
 function reportAll(p){const to=C.filter(c=>c.email&&p.actions.some(a=>a.responsible===c.name)).map(c=>c.email).filter((e,i,x)=>x.indexOf(e)===i).join(',');return mail(to,`Meeting report - ${p.name}`,`Hello,\n\nReport for ${p.name}:\n\n`+C.concat([{name:''}]).filter(c=>p.actions.some(a=>a.responsible===c.name)).map(c=>`${c.name||'Unassigned'}:\n${lines(p,p.actions.filter(a=>a.responsible===c.name))}`).join('\n\n')+'\n\nBest regards')}
-function contactsView(){$('#main').innerHTML=`<h1>Participants</h1><p class=muted>People who can be assigned as responsible, with the email used to send them the report.</p>
+function contactsView(){$('#main').innerHTML=`<h1><img class="ico dark" src=/participants.png alt="">Participants</h1><p class=muted>People who can be assigned as responsible, with the email used to send them the report.</p>
  <div class=row><input id=cn placeholder="Name"><input id=ce type=email placeholder="Email address"><button onclick=addC()>Add</button></div>
  <table><tr><th>Name<th>Email<th></tr>${C.map(c=>`<tr><td><input value="${esc(c.name)}" onchange="updC('${c.id}','name',this.value)" style="width:100%"><td><input type=email value="${esc(c.email)}" onchange="updC('${c.id}','email',this.value)" style="width:100%"><td><button class=d onclick="delC('${c.id}')">✕</button></tr>`).join('')||'<tr><td colspan=3 class=muted>No participants yet.</tr>'}</table>`}
 async function delA(a){await api('DELETE','/'+cur+'/actions/'+a);load()}
@@ -98,7 +98,7 @@ function reportsView(){
  <table><tr><th>Project<th>Actions<th>Completed (100%)<th>% of advancement</tr>${R.map(x=>`<tr><td>${esc(x.n)}<td>${x.c}<td>${x.d}<td>${x.pc}%</tr>`).join('')||'<tr><td colspan=4 class=muted>No project.</tr>'}</table>
  <div class=charts>${chart('Number of actions per project','c',Math.max(1,...R.map(x=>x.c)),'')}${chart('% of advancement per project','pc',100,'%')}</div>
  <h2 style="margin-top:28px">Per actor</h2>${actors||'<p class=muted>No actions yet.</p>'}`}
-function list(){$('#list').innerHTML=`<div class="proj ${tab==='params'?'on':''}" onclick="tab='params';render()"><img class=ico src=/gear.png alt="">Project parameters</div><div class="proj ${tab==='reports'?'on':''}" onclick="tab='reports';render()"><img class=ico src=/report-icon.png alt="">Global report</div><div class="proj ${tab==='contacts'?'on':''}" onclick="tab='contacts';render()">Participants &amp; emails</div><hr style="border-color:#2e3a52">`+P.map(p=>{const d=p.actions.filter(a=>a.progress>=100).length;return `<div class="proj ${p.id===cur&&tab==='plan'?'on':''}" onclick="cur='${p.id}';tab='plan';q='';render()">${esc(p.name)}<small>${d}/${p.actions.length} actions done</small></div>`}).join('')}
+function list(){$('#list').innerHTML=`<div class="proj ${tab==='params'?'on':''}" onclick="tab='params';render()"><img class=ico src=/gear.png alt="">Project parameters</div><div class="proj ${tab==='reports'?'on':''}" onclick="tab='reports';render()"><img class=ico src=/report-icon.png alt="">Global report</div><div class="proj ${tab==='contacts'?'on':''}" onclick="tab='contacts';render()"><img class=ico src=/participants.png alt="">Participants &amp; emails</div><hr style="border-color:#2e3a52">`+P.map(p=>{const d=p.actions.filter(a=>a.progress>=100).length;return `<div class="proj ${p.id===cur&&tab==='plan'?'on':''}" onclick="cur='${p.id}';tab='plan';q='';render()">${esc(p.name)}<small>${d}/${p.actions.length} actions done</small></div>`}).join('')}
 function render(){
  list();if(tab==='params')return paramsView();if(tab==='reports')return reportsView();if(tab==='contacts')return contactsView();
  const p=P.find(x=>x.id===cur);if(!p){$('#main').innerHTML='<h1>Welcome</h1><p class=muted>Create a project on the left to start an action plan.</p>';return}
