@@ -10,31 +10,9 @@ const save=()=>fs.writeFileSync(DATA,JSON.stringify(db,null,1));
 const id=()=>crypto.randomBytes(4).toString('hex');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const send=(r,c,b)=>{r.writeHead(c,{'Content-Type':'application/json'});r.end(JSON.stringify(b))};
-const AUTH_USER=process.env.APP_USER||'admin',AUTH_PASS=process.env.APP_PASSWORD;
-if(!AUTH_PASS)console.warn('APP_PASSWORD is not set: login is disabled until it is set');
-const SECRET=process.env.SESSION_SECRET||crypto.randomBytes(32).toString('hex');
-const sign=v=>crypto.createHmac('sha256',SECRET).update(v).digest('hex');
-const eq=(a,b)=>{const x=crypto.createHash('sha256').update(String(a)).digest(),y=crypto.createHash('sha256').update(String(b)).digest();return crypto.timingSafeEqual(x,y)};
-const mkToken=()=>{const e=String(Date.now()+7*864e5);return e+'.'+sign(e)};
-const okToken=t=>{const[e,s]=(t||'').split('.');return !!s&&+e>Date.now()&&eq(sign(e),s)};
-const cookie=req=>((req.headers.cookie||'').match(/(?:^|;\s*)sid=([^;]+)/)||[])[1];
-const fails={};
 http.createServer((req,res)=>{
  const u=new URL(req.url,'http://x'),p=u.pathname.split('/').filter(Boolean);
  if(p[0]==='api'&&p[1]==='health')return send(res,200,{ok:1});
- if(p[0]==='api'&&p[1]==='login'&&req.method==='POST'){let d='';req.on('data',x=>d+=x);return req.on('end',()=>{
-  const ip=req.socket.remoteAddress,f=fails[ip]||{n:0,t:0};
-  if(f.n>=5&&Date.now()-f.t<6e4)return send(res,429,{error:'Too many attempts, wait a minute'});
-  let b={};try{b=JSON.parse(d||'{}')}catch{}
-  if(AUTH_PASS&&eq(b.id||'',AUTH_USER)&&eq(b.password||'',AUTH_PASS)){delete fails[ip];
-   res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':`sid=${mkToken()}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800${req.headers['x-forwarded-proto']==='https'?'; Secure':''}`});return res.end('{"ok":1}')}
-  fails[ip]={n:f.n+1,t:Date.now()};send(res,401,{error:'Invalid ID or password'})})}
- if(p[0]==='api'&&p[1]==='logout'){res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':'sid=; HttpOnly; Path=/; Max-Age=0'});return res.end('{}')}
- if(!okToken(cookie(req))){
-  if(p[0]==='api')return send(res,401,{error:'auth'});
-  if(['/logo.png'].includes(u.pathname)){res.writeHead(200,{'Content-Type':'image/png'});return fs.createReadStream(path.join(__dirname,'public',u.pathname)).pipe(res)}
-  res.writeHead(200,{'Content-Type':'text/html'});return fs.createReadStream(path.join(__dirname,'public','login.html')).pipe(res);
- }
  if(p[0]!=='api'){
   let f=path.join(__dirname,'public',u.pathname==='/'?'index.html':u.pathname);
   if(!f.startsWith(path.join(__dirname,'public'))||!fs.existsSync(f))f=path.join(__dirname,'public','index.html');
