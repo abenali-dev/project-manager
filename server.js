@@ -59,10 +59,10 @@ http.createServer((req,res)=>{
   const pr=db.projects.find(x=>x.id===p[1]);
   if(p[1]==='health')return send(res,200,{ok:1});
   if(p.length===1&&req.method==='GET')return send(res,200,db.projects);
-  if(p.length===1&&req.method==='POST'){const n={id:id(),name:b.name||'Untitled',description:b.description||'',responsible:b.responsible||'',country:b.country||'',milestones:[],start:b.start||'',end:b.end||'',actions:[]};db.projects.push(n);save();return send(res,201,n)}
+  if(p.length===1&&req.method==='POST'){const n={id:id(),name:b.name||'Untitled',description:b.description||'',responsible:b.responsible||'',country:b.country||'',notes:'',attendees:'',milestones:[],start:b.start||'',end:b.end||'',actions:[]};db.projects.push(n);save();return send(res,201,n)}
   if(!pr)return send(res,404,{error:'not found'});
   if(p.length===2){
-   if(req.method==='PUT'){Object.assign(pr,{name:b.name??pr.name,description:b.description??pr.description,responsible:b.responsible??pr.responsible??'',country:b.country??pr.country??'',start:b.start??pr.start,end:b.end??pr.end});save();return send(res,200,pr)}
+   if(req.method==='PUT'){Object.assign(pr,{name:b.name??pr.name,description:b.description??pr.description,responsible:b.responsible??pr.responsible??'',country:b.country??pr.country??'',notes:b.notes??pr.notes??'',attendees:b.attendees??pr.attendees??'',start:b.start??pr.start,end:b.end??pr.end});save();return send(res,200,pr)}
    if(req.method==='DELETE'){db.projects=db.projects.filter(x=>x!==pr);save();return send(res,200,{})}
   }
   if(p[2]==='milestones'){
