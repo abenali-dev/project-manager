@@ -1,4 +1,5 @@
 const {projectPdf,globalPdf}=require('./pdf');
+const {globalWorkbook}=require('./xlsx');
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const DATA=process.env.DATA_FILE||path.join(__dirname,'data.json');
 let db={projects:[],contacts:[]};
@@ -13,6 +14,11 @@ const send=(r,c,b)=>{r.writeHead(c,{'Content-Type':'application/json'});r.end(JS
 http.createServer((req,res)=>{
  const u=new URL(req.url,'http://x'),p=u.pathname.split('/').filter(Boolean);
  if(p[0]==='api'&&p[1]==='health')return send(res,200,{ok:1});
+ if(p[0]==='api'&&p[1]==='export'&&p[2]==='excel'&&req.method==='GET'){
+  const file=globalWorkbook(db);
+  res.writeHead(200,{'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','Content-Disposition':'attachment; filename="project-management-export.xlsx"','Content-Length':file.length});
+  return res.end(file);
+ }
  if(p[0]!=='api'){
   let f=path.join(__dirname,'public',u.pathname==='/'?'index.html':u.pathname);
   if(!f.startsWith(path.join(__dirname,'public'))||!fs.existsSync(f))f=path.join(__dirname,'public','index.html');
