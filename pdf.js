@@ -67,7 +67,8 @@ const avg=l=>l.length?Math.round(l.reduce((s,a)=>s+a.progress,0)/l.length):0;
 function projectPdf(p,q=''){
   const doc=new PDFDocument({size:'A4',layout:'landscape',margin:36,bufferPages:true});
   const A=p.actions.filter(a=>(a.subject||'').toLowerCase().includes(q.toLowerCase()));
-  header(doc,'Action plan - '+p.name,[p.description||'',`Responsible: ${p.responsible||'-'}   |   Country: ${p.country||'-'}`,`Generated on ${today()}   |   Overall advancement: ${avg(p.actions)}%   |   ${A.length} action(s)${q?` (filter: "${q}")`:''}`].filter(Boolean));
+  const late=(p.milestones||[]).some(m=>!m.done&&daysLeft(m.date)<0);
+  header(doc,'Action plan - '+p.name,[p.description||'',`Responsible: ${p.responsible||'-'}   |   Country: ${p.country||'-'}`,`Planning status: ${late?'Delayed':'On track'}`,`Generated on ${today()}   |   Overall advancement: ${avg(p.actions)}%   |   ${A.length} action(s)${q?` (filter: "${q}")`:''}`].filter(Boolean));
   for(const [t,v] of [['Meeting participants',p.attendees],['Notes',p.notes]])if(v&&v.trim()){
     doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text(t,doc.page.margins.left);doc.moveDown(.2);
     doc.font('Helvetica').fontSize(9).fillColor('#334').text(v.trim(),{width:doc.page.width-doc.page.margins.left-doc.page.margins.right});doc.moveDown(.8)}
@@ -75,7 +76,7 @@ function projectPdf(p,q=''){
   if(ML.length){doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text('Planning & Milestones');doc.moveDown(.3);
     table(doc,[{h:'Milestone',w:30},{h:'Date',w:10},{h:'Status',w:14}],ML.map(m=>{const n=daysLeft(m.date);
       const st=m.done?'Achieved':n===null?'No date':n<0?`${-n} day(s) late`:n===0?'Today':`${n} day(s) left`;
-      const bg=m.done?'#c9efd8':n===null?undefined:n<0?'#fff3c4':n<=5?'#fff3c4':'#e3f6ec',col=m.done?'#14693a':n===null?undefined:n<0?'#7a5b00':n<=5?'#7a5b00':'#1b7a46';
+      const bg=m.done?'#c9efd8':n===null?undefined:n<0?'#fdecea':n<=5?'#fff3c4':'#e3f6ec',col=m.done?'#14693a':n===null?undefined:n<0?'#d62d20':n<=5?'#7a5b00':'#1b7a46';
       return [m.name,m.date||'',{text:st,bg,color:col,bold:true}]}));
     doc.moveDown(1);doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text('Action plan',doc.page.margins.left);doc.moveDown(.3);}
   const rows=A.map(a=>{const n=daysLeft(a.due),done=a.progress>=100;
@@ -92,8 +93,8 @@ function globalPdf(projects){
   const doc=new PDFDocument({size:'A4',layout:'landscape',margin:36,bufferPages:true});
   const all=projects.flatMap(p=>p.actions);
   header(doc,'Global report',[`Generated on ${today()}   |   ${projects.length} project(s)   |   ${all.length} action(s)   |   Overall advancement: ${avg(all)}%`]);
-  table(doc,[{h:'Project',w:16},{h:'Responsible',w:10},{h:'Country',w:8},{h:'Actions',w:6},{h:'Completed (100%)',w:9},{h:'% of advancement',w:9}],
-    projects.map(p=>[p.name,p.responsible||'',p.country||'',p.actions.length,p.actions.filter(a=>a.progress>=100).length,avg(p.actions)+'%']));
+  table(doc,[{h:'Project',w:16},{h:'Responsible',w:10},{h:'Country',w:8},{h:'Actions',w:6},{h:'Completed (100%)',w:9},{h:'% of advancement',w:9},{h:'Planning status',w:10}],
+    projects.map(p=>{const late=(p.milestones||[]).some(m=>!m.done&&daysLeft(m.date)<0);return [p.name,p.responsible||'',p.country||'',p.actions.length,p.actions.filter(a=>a.progress>=100).length,avg(p.actions)+'%',late?{text:'Delayed',bg:'#fff3c4',color:'#7a5b00',bold:true}:'On track']}));
   const half=(doc.page.width-72)/2,x1=36,x2=36+half+10,w=half-10;
   doc.addPage();let y=doc.page.margins.top;
   const pv=projects.map(p=>({n:p.name,v:p.actions.length})),pp=projects.map(p=>({n:p.name,v:avg(p.actions),col:'#2fb170'}));
