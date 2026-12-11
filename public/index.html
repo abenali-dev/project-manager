@@ -21,6 +21,7 @@ h1{margin:0}.muted{color:#778}
 .pie{display:flex;gap:20px;align-items:center}.pc{width:160px;height:160px;border-radius:50%;flex:none}.lg{margin:4px 0}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
 .hist{display:flex;align-items:flex-end;gap:14px;height:210px;border-bottom:1px solid #ccd}.hc{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;max-width:90px}.hb{width:100%;border-radius:4px 4px 0 0}.hc span{font-size:12px;margin-top:4px;text-align:center;word-break:break-word}
 .hist+*{}
+.delay-badge{display:inline-block;background:#fff3c4;color:#7a5b00;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;white-space:nowrap}
 .left{white-space:nowrap}.left.d-red{color:#d62d20;font-weight:700;background:#fdecea}.left.d-yel{color:#7a5b00;background:#fff3c4}.left.d-grn{color:#1b7a46;background:#e3f6ec}
 aside{display:flex;flex-direction:column}.brand{margin-bottom:18px;background:#fff;border-radius:8px;padding:6px 8px}.brand img{display:block;width:100%;height:auto}.plogo{height:46px;display:none}
 .wm,.pwm{font:800 26px/1 Arial,sans-serif;letter-spacing:.14em;color:#fff}.by{margin-top:auto;padding-top:18px;font-size:12px;color:#9aa3b8}
@@ -53,15 +54,15 @@ async function addM(){const n=$('#mn').value.trim();if(!n)return;await api('POST
 async function updM(m,k,v){await api('PUT','/'+msel+'/milestones/'+m,{[k]:v});load()}
 async function delM(m){await api('DELETE','/'+msel+'/milestones/'+m);load()}
 const msort=l=>[...(l||[])].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
-function mcls(m){if(m.done)return 'd-done';const n=daysLeft(m.date);return n===null?'d-none':n<0?'d-yel':n<=5?'d-yel':'d-grn'}
+function mcls(m){if(m.done)return 'd-done';const n=daysLeft(m.date);return n===null?'d-none':n<0?'d-red':'d-yel'}
 function mtxt(m){if(m.done)return 'Achieved';const n=daysLeft(m.date);return n===null?'No date':n<0?`${-n} day${n===-1?'':'s'} late`:n===0?'Today':`${n} day${n===1?'':'s'} left`}
 function milestonesBlock(p,edit){const L=msort(p.milestones);
  return `<div class=ms>${L.map(m=>`<div class="mc ${mcls(m)}"><div class=md>${esc(m.date||'-')}</div><div class=mn>${m.done?'&#10003; ':''}${esc(m.name)}</div><div class=mt>${mtxt(m)}</div></div>`).join('')||'<span class=muted>No milestone defined. Add them in Project parameters.</span>'}</div>`}
 function paramsView(){const opt=v=>`<option value="">-</option>`+C.map(c=>`<option ${c.name===v?'selected':''}>${esc(c.name)}</option>`).join('');
  $('#main').innerHTML=`<h1><img class="ico dark" src=/gear.png alt="">Project parameters</h1><p class=muted>Create and edit the projects. Responsibles come from the Participants table.</p>
  <div class=row><input id=pn placeholder="New project name"><input id=pd placeholder="Description"><select id=pr>${opt('')}</select><input id=pk placeholder="Country"><button onclick=addP()>Add project</button></div>
- <table><tr><th>Project name<th>Description<th>Responsible of the project<th>Country<th></tr>${P.map(p=>`<tr><td><input value="${esc(p.name)}" onchange="updP('${p.id}','name',this.value)" style="width:100%"><td><input value="${esc(p.description)}" onchange="updP('${p.id}','description',this.value)" style="width:100%">
- <td><select onchange="updP('${p.id}','responsible',this.value)" style="width:100%">${opt(p.responsible)}</select><td><input value="${esc(p.country)}" onchange="updP('${p.id}','country',this.value)" style="width:100%"><td><button class=d onclick="delPi('${p.id}')">✕</button></tr>`).join('')||'<tr><td colspan=5 class=muted>No project yet.</tr>'}</table>${msBlock()}`}
+ <table><tr><th>Project name<th>Description<th>Responsible of the project<th>Country<th>Planning status<th></tr>${P.map(p=>`<tr><td><input value="${esc(p.name)}" onchange="updP('${p.id}','name',this.value)" style="width:100%"><td><input value="${esc(p.description)}" onchange="updP('${p.id}','description',this.value)" style="width:100%">
+ <td><select onchange="updP('${p.id}','responsible',this.value)" style="width:100%">${opt(p.responsible)}</select><td><input value="${esc(p.country)}" onchange="updP('${p.id}','country',this.value)" style="width:100%"><td>${projectDelayed(p)?'<span class=delay-badge>Delayed</span>':'On track'}<td><button class=d onclick="delPi('${p.id}')">✕</button></tr>`).join('')||'<tr><td colspan=6 class=muted>No project yet.</tr>'}</table>${msBlock()}`}
 function msBlock(){if(!P.length)return '';if(!P.find(p=>p.id===msel))msel=P[0].id;const p=P.find(x=>x.id===msel);
  return `<h2 style="margin-top:30px">Planning &amp; Milestones</h2><p class=muted>Define the milestones of a project. They appear on its page and in its PDF.</p>
  <p>Project: <select onchange="msel=this.value;render()">${P.map(x=>`<option value="${x.id}" ${x.id===msel?'selected':''}>${esc(x.name)}</option>`).join('')}</select></p>
@@ -84,9 +85,10 @@ async function delA(a){await api('DELETE','/'+cur+'/actions/'+a);load()}
 async function delP(){if(confirm('Delete this project?')){await api('DELETE','/'+cur);cur=null;load()}}
 function daysLeft(d){if(!d)return null;return Math.round((new Date(d+'T00:00:00')-new Date(new Date().toISOString().slice(0,10)+'T00:00:00'))/864e5)}
 function leftCell(d){const n=daysLeft(d);if(n===null)return '<td>';const c=n<1?'d-red':n<=5?'d-yel':'d-grn';return `<td class="left ${c}">${n} day${Math.abs(n)===1?'':'s'}${n<0?' (overdue)':''}`}
+function projectDelayed(p){return (p.milestones||[]).some(m=>!m.done&&daysLeft(m.date)<0)}
 function filt(){const s=q.toLowerCase();document.querySelectorAll('tr[data-s]').forEach(t=>t.style.display=t.dataset.s.includes(s)?'':'none')}
 function reportsView(){
- const R=P.map(p=>({n:p.name,c:p.actions.length,d:p.actions.filter(a=>a.progress>=100).length,pc:p.actions.length?Math.round(p.actions.reduce((s,a)=>s+a.progress,0)/p.actions.length):0}));
+ const R=P.map(p=>({n:p.name,c:p.actions.length,d:p.actions.filter(a=>a.progress>=100).length,pc:p.actions.length?Math.round(p.actions.reduce((s,a)=>s+a.progress,0)/p.actions.length):0,late:projectDelayed(p)}));
  const chart=(t,k,max,unit)=>`<div class=chart><h3>${t}</h3>${R.map(x=>`<div class=cr><span class=cl>${esc(x.n)}</span><div class=ct><i style="width:${max?x[k]/max*100:0}%"></i></div><b>${x[k]}${unit}</b></div>`).join('')||'<p class=muted>No project.</p>'}</div>`;
  const all=P.flatMap(p=>p.actions),pal=['#5b5bd6','#2fb170','#e8a33d','#d9534f','#3aa7c9','#a05bd6','#8a8f99','#e06aa0'];
  const names=[...new Set(all.map(a=>a.responsible||'Unassigned'))];
@@ -97,10 +99,10 @@ function reportsView(){
  const tc=R.reduce((s,x)=>s+x.c,0);
  $('#main').innerHTML=`<div class=phead><img class=plogo src="/logo.png" alt="ALSTOM"><h2>Global report</h2></div><div style="display:flex;justify-content:space-between" class=noprint><h1>Global report</h1><a href="/api/report/global" target="_blank" download><button>Export PDF</button></a></div>
  <p class=muted>Generated on ${new Date().toISOString().slice(0,10)} - ${R.length} projects, ${tc} actions</p>
- <table><tr><th>Project<th>Actions<th>Completed (100%)<th>% of advancement</tr>${R.map(x=>`<tr><td>${esc(x.n)}<td>${x.c}<td>${x.d}<td>${x.pc}%</tr>`).join('')||'<tr><td colspan=4 class=muted>No project.</tr>'}</table>
+ <table><tr><th>Project<th>Planning status<th>Actions<th>Completed (100%)<th>% of advancement</tr>${R.map(x=>`<tr><td>${esc(x.n)}<td>${x.late?'<span class=delay-badge>Delayed</span>':'On track'}<td>${x.c}<td>${x.d}<td>${x.pc}%</tr>`).join('')||'<tr><td colspan=5 class=muted>No project.</tr>'}</table>
  <div class=charts>${chart('Number of actions per project','c',Math.max(1,...R.map(x=>x.c)),'')}${chart('% of advancement per project','pc',100,'%')}</div>
  <h2 style="margin-top:28px">Per actor</h2>${actors||'<p class=muted>No actions yet.</p>'}`}
-function list(){$('#list').innerHTML=`<div class="proj ${tab==='params'?'on':''}" onclick="tab='params';render()"><img class=ico src=/gear.png alt="">Project parameters</div><div class="proj ${tab==='reports'?'on':''}" onclick="tab='reports';render()"><img class=ico src=/report-icon.png alt="">Global report</div><div class="proj ${tab==='contacts'?'on':''}" onclick="tab='contacts';render()"><img class=ico src=/participants.png alt="">Participants &amp; emails</div><hr style="border-color:#2e3a52">`+P.map(p=>{const d=p.actions.filter(a=>a.progress>=100).length;return `<div class="proj ${p.id===cur&&tab==='plan'?'on':''}" onclick="cur='${p.id}';tab='plan';q='';render()">${esc(p.name)}<small>${d}/${p.actions.length} actions done</small></div>`}).join('')}
+function list(){$('#list').innerHTML=`<div class="proj ${tab==='params'?'on':''}" onclick="tab='params';render()"><img class=ico src=/gear.png alt="">Project parameters</div><div class="proj ${tab==='reports'?'on':''}" onclick="tab='reports';render()"><img class=ico src=/report-icon.png alt="">Global report</div><div class="proj ${tab==='contacts'?'on':''}" onclick="tab='contacts';render()"><img class=ico src=/participants.png alt="">Participants &amp; emails</div><hr style="border-color:#2e3a52">`+P.map(p=>{const d=p.actions.filter(a=>a.progress>=100).length;return `<div class="proj ${p.id===cur&&tab==='plan'?'on':''}" onclick="cur='${p.id}';tab='plan';q='';render()">${esc(p.name)}${projectDelayed(p)?'<b class=delay-badge>Planning delayed</b>':''}<small>${d}/${p.actions.length} actions done</small></div>`}).join('')}
 function render(){
  list();if(tab==='params')return paramsView();if(tab==='reports')return reportsView();if(tab==='contacts')return contactsView();
  const p=P.find(x=>x.id===cur);if(!p){$('#main').innerHTML='<h1>Welcome</h1><p class=muted>Create a project on the left to start an action plan.</p>';return}
@@ -110,7 +112,7 @@ function render(){
  const involved=names.filter(n=>A.some(a=>a.responsible===n));
  const ed=(a,k)=>`<input value="${esc(a[k])}" onchange="upd('${a.id}','${k}',this.value)" style="width:100%">`;
  $('#main').innerHTML=`<div class=phead><img class=plogo src="/logo.png" alt="ALSTOM"><h2>Action plan - ${esc(p.name)}</h2><p>${esc(p.description)}</p><p>Responsible: ${esc(p.responsible||'-')} - Country: ${esc(p.country||'-')}</p><p>Generated on ${new Date().toISOString().slice(0,10)} - overall advancement ${pct}%</p></div>
- <div class=noprint style="display:flex;justify-content:space-between"><h1>${esc(p.name)}</h1><span><a href="/api/report/${p.id}?q=${encodeURIComponent(q)}" target="_blank" download><button>Export action plan (PDF)</button></a> <button class=g onclick=delP()>Delete project</button></span></div>
+ <div class=noprint style="display:flex;justify-content:space-between"><h1>${esc(p.name)} ${projectDelayed(p)?'<span class=delay-badge>Planning delayed</span>':''}</h1><span><a href="/api/report/${p.id}?q=${encodeURIComponent(q)}" target="_blank" download><button>Export action plan (PDF)</button></a> <button class=g onclick=delP()>Delete project</button></span></div>
  <p class=muted>${esc(p.description)}</p><p class=muted>Responsible: <b>${esc(p.responsible||'-')}</b> &nbsp;|&nbsp; Country: <b>${esc(p.country||'-')}</b></p><div class=bar><i style="width:${pct}%"></i></div><p class=muted>Overall advancement: <b>${pct}%</b></p>
  <h3>Planning &amp; Milestones</h3>${milestonesBlock(p)}
  <h3>Meeting participants</h3><textarea class="tz noprint" placeholder="Who attended the meeting (names, one per line or comma separated)" onchange="updP('${p.id}','attendees',this.value)">${esc(p.attendees)}</textarea><div class=tzp>${esc(p.attendees)}</div>
