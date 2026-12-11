@@ -39,6 +39,7 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
 .mc.d-done{background:#c9efd8;border:1px solid #2fb170;border-top:5px solid #14693a}
 .ico{height:1.1em;width:1.1em;vertical-align:-.2em;margin-right:8px;filter:invert(1);mix-blend-mode:screen}.ico.dark{filter:none;mix-blend-mode:multiply;height:.9em;width:.9em}
 .tz{width:100%;min-height:80px;resize:vertical;margin-bottom:14px}.tzp{display:none;white-space:pre-wrap;margin:0 0 12px}@media print{.tz{display:none}.tzp:not(:empty){display:block}}
+.complete-btn{padding:4px 8px;background:#e3f6ec;color:#14693a;font-weight:700;border:1px solid #2fb170}.achieved{display:inline-block;padding:3px 7px;border-radius:5px;background:#c9efd8;color:#14693a;font-weight:700}
 </style></head><body>
 <aside><div class=brand><img src="/logo.png" alt="ALSTOM" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wm',textContent:'ALSTOM'}))"></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
 <main id=main></main>
@@ -70,6 +71,7 @@ function msBlock(){if(!P.length)return '';if(!P.find(p=>p.id===msel))msel=P[0].i
  <table><tr><th style="width:60px">Achieved<th>Milestone<th>Date<th>Status<th></tr>${msort(p.milestones).map(m=>`<tr><td><input type=checkbox ${m.done?'checked':''} onchange="updM('${m.id}','done',this.checked)"><td><input value="${esc(m.name)}" onchange="updM('${m.id}','name',this.value)" style="width:100%"><td><input type=date value="${esc(m.date)}" onchange="updM('${m.id}','date',this.value)"><td class="left ${mcls(m)}">${mtxt(m)}<td><button class=d onclick="delM('${m.id}')">✕</button></tr>`).join('')||'<tr><td colspan=5 class=muted>No milestone yet.</tr>'}</table>`}
 async function addA(){const t=$('#at').value.trim();if(!t)return;await api('POST','/'+cur+'/actions',{subject:t,responsible:$('#ar').value,comments:$('#ac').value,due:$('#ad').value,progress:$('#ag').value});load()}
 async function upd(a,k,v){await api('PUT','/'+cur+'/actions/'+a,{[k]:v});load()}
+async function closeA(a){await api('PUT','/'+cur+'/actions/'+a,{completedAt:new Date().toISOString().slice(0,10),progress:100});await load()}
 async function addC(){const n=$('#cn').value.trim();if(!n)return;await api('POST','/contacts',{name:n,email:$('#ce').value});load()}
 async function updC(i,k,v){await api('PUT','/contacts/'+i,{[k]:v});load()}
 async function delC(i){await api('DELETE','/contacts/'+i);load()}
@@ -83,8 +85,8 @@ function contactsView(){$('#main').innerHTML=`<h1><img class="ico dark" src=/par
  <table><tr><th>Name<th>Email<th></tr>${C.map(c=>`<tr><td><input value="${esc(c.name)}" onchange="updC('${c.id}','name',this.value)" style="width:100%"><td><input type=email value="${esc(c.email)}" onchange="updC('${c.id}','email',this.value)" style="width:100%"><td><button class=d onclick="delC('${c.id}')">✕</button></tr>`).join('')||'<tr><td colspan=3 class=muted>No participants yet.</tr>'}</table>`}
 async function delA(a){await api('DELETE','/'+cur+'/actions/'+a);load()}
 async function delP(){if(confirm('Delete this project?')){await api('DELETE','/'+cur);cur=null;load()}}
-function daysLeft(d){if(!d)return null;return Math.round((new Date(d+'T00:00:00')-new Date(new Date().toISOString().slice(0,10)+'T00:00:00'))/864e5)}
-function leftCell(d){const n=daysLeft(d);if(n===null)return '<td>';const c=n<1?'d-red':n<=5?'d-yel':'d-grn';return `<td class="left ${c}">${n} day${Math.abs(n)===1?'':'s'}${n<0?' (overdue)':''}`}
+function daysLeft(d,reference=new Date().toISOString().slice(0,10)){if(!d)return null;return Math.round((new Date(d+'T00:00:00')-new Date(reference+'T00:00:00'))/864e5)}
+function leftCell(d,completedAt){const n=daysLeft(d,completedAt||new Date().toISOString().slice(0,10));if(n===null)return '<td>';const c=n<1?'d-red':n<=5?'d-yel':'d-grn';const label=completedAt?(n<0?`${-n} day${n===-1?'':'s'} late`:n===0?'On due date':`${n} day${n===1?'':'s'} early`):`${n} day${Math.abs(n)===1?'':'s'}${n<0?' (overdue)':''}`;return `<td class="left ${c}">${label}`}
 function projectDelayed(p){return (p.milestones||[]).some(m=>!m.done&&daysLeft(m.date)<0)}
 function filt(){const s=q.toLowerCase();document.querySelectorAll('tr[data-s]').forEach(t=>t.style.display=t.dataset.s.includes(s)?'':'none')}
 function reportsView(){
@@ -119,9 +121,9 @@ function render(){
  <h3>Notes</h3><textarea class="tz noprint" placeholder="Notes of the meeting" style="min-height:120px" onchange="updP('${p.id}','notes',this.value)">${esc(p.notes)}</textarea><div class=tzp>${esc(p.notes)}</div>
  <h3 class=noprint>Action plan</h3><input class=noprint id=q placeholder="Filter by subject..." value="${esc(q)}" oninput="q=this.value;filt()" style="width:300px;margin-bottom:10px"><div class="row noprint"><input id=at placeholder="Subject"><select id=ar><option value="">Responsible</option>${C.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select><input id=ac placeholder="Comments">
  <input id=ad type=date title="Due date" style="max-width:150px"><input id=ag type=number min=0 max=100 value=0 style="max-width:80px;flex:none" title="% of advancement"><button onclick=addA()>Add</button></div>
- <table><tr><th>Creation date<th>Subject<th>Comments<th>Responsible<th>Due date<th>Days left<th>% of advancement<th></tr>${A.map(a=>`<tr class="${a.progress>=100?'rdone':''}" data-s="${esc(a.subject.toLowerCase())}"><td>${esc(a.created)}<td>${ed(a,'subject')}<td>${ed(a,'comments')}<td>${sel(a)}
- <td><input type=date value="${esc(a.due)}" onchange="upd('${a.id}','due',this.value)" class=due>${leftCell(a.due)}<td style="min-width:150px"><div style="display:flex;gap:6px;align-items:center"><input type=number min=0 max=100 value=${a.progress} onchange="upd('${a.id}','progress',this.value)" style="width:62px">%<div class=bar style="flex:1;margin:0"><i style="width:${a.progress}%"></i></div></div>
- <td><button class=d onclick="delA('${a.id}')">✕</button></tr>`).join('')||'<tr><td colspan=8 class=muted>No actions yet.</tr>'}</table>
+ <table><tr><th>Creation date<th>Achieved<th>Achievement date<th>Subject<th>Comments<th>Responsible<th>Due date<th>Days left / result<th>% of advancement<th></tr>${A.map(a=>`<tr class="${a.progress>=100?'rdone':''}" data-s="${esc(a.subject.toLowerCase())}"><td>${esc(a.created)}<td>${a.completedAt?'<span class=achieved>✓</span>':`<button class=complete-btn title="Mark action achieved today" aria-label="Mark ${esc(a.subject)} achieved" onclick="closeA('${a.id}')">✓ Complete</button>`}<td>${esc(a.completedAt||'')}<td>${ed(a,'subject')}<td>${ed(a,'comments')}<td>${sel(a)}
+ <td><input type=date value="${esc(a.due)}" onchange="upd('${a.id}','due',this.value)" class=due>${leftCell(a.due,a.completedAt)}<td style="min-width:150px"><div style="display:flex;gap:6px;align-items:center"><input type=number min=0 max=100 value=${a.progress} onchange="upd('${a.id}','progress',this.value)" style="width:62px">%<div class=bar style="flex:1;margin:0"><i style="width:${a.progress}%"></i></div></div>
+ <td><button class=d onclick="delA('${a.id}')">✕</button></tr>`).join('')||'<tr><td colspan=10 class=muted>No actions yet.</tr>'}</table>
  <div class=noprint><h3>Send the report</h3><p class=muted>Only responsibles with at least one assigned action are listed. Opens your email app with the report prefilled.</p>
  <table><tr><th>Responsible<th>Email<th>Actions<th></tr>${involved.map(n=>{const c=C.find(x=>x.name===n);return `<tr><td>${esc(n)}<td>${c&&c.email?esc(c.email):'<span class=over>no email - add it in Participants</span>'}<td>${A.filter(a=>a.responsible===n).length}<td><a href="${reportFor(p,n)}"><button>Send report</button></a></tr>`}).join('')||'<tr><td colspan=4 class=muted>No action assigned to a responsible yet.</tr>'}</table>
  ${involved.length?`<p><a href="${reportAll(p)}"><button>Send one grouped report to all ${involved.length} responsible${involved.length>1?'s':''}</button></a></p>`:''}</div>`;filt()}

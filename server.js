@@ -5,7 +5,7 @@ const DATA=process.env.DATA_FILE||path.join(__dirname,'data.json');
 let db={projects:[],contacts:[]};
 try{db=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch{}
 for(const p of db.projects){p.milestones??=[]}
-for(const p of db.projects)for(const a of p.actions){a.subject??=a.title||'';a.author??='';a.comments??=a.notes||'';a.responsible??=a.owner||'';a.due??='';a.created??=new Date().toISOString().slice(0,10);a.progress??=a.status==='done'?100:0}
+for(const p of db.projects)for(const a of p.actions){a.subject??=a.title||'';a.author??='';a.comments??=a.notes||'';a.responsible??=a.owner||'';a.due??='';a.created??=new Date().toISOString().slice(0,10);a.completedAt??='';a.progress??=a.status==='done'?100:0}
 db.contacts??=[];
 const save=()=>fs.writeFileSync(DATA,JSON.stringify(db,null,1));
 const id=()=>crypto.randomBytes(4).toString('hex');
@@ -57,9 +57,9 @@ http.createServer((req,res)=>{
    if(req.method==='DELETE'){pr.milestones=pr.milestones.filter(x=>x!==m);save();return send(res,200,{})}
   }
   if(p[2]==='actions'){
-   if(p.length===3&&req.method==='POST'){const a={id:id(),created:new Date().toISOString().slice(0,10),subject:b.subject||'Untitled',author:b.author||'',comments:b.comments||'',responsible:b.responsible||'',due:b.due||'',progress:Math.max(0,Math.min(100,+b.progress||0))};pr.actions.push(a);save();return send(res,201,a)}
+   if(p.length===3&&req.method==='POST'){const a={id:id(),created:new Date().toISOString().slice(0,10),subject:b.subject||'Untitled',author:b.author||'',comments:b.comments||'',responsible:b.responsible||'',due:b.due||'',progress:Math.max(0,Math.min(100,+b.progress||0)),completedAt:''};pr.actions.push(a);save();return send(res,201,a)}
    const a=pr.actions.find(x=>x.id===p[3]);if(!a)return send(res,404,{error:'not found'});
-   if(req.method==='PUT'){for(const k of['subject','author','comments','responsible','due','progress'])if(b[k]!==undefined)a[k]=k==='progress'?Math.max(0,Math.min(100,+b[k]||0)):b[k];save();return send(res,200,a)}
+   if(req.method==='PUT'){for(const k of['subject','author','comments','responsible','due','progress','completedAt'])if(b[k]!==undefined)a[k]=k==='progress'?Math.max(0,Math.min(100,+b[k]||0)):b[k];save();return send(res,200,a)}
    if(req.method==='DELETE'){pr.actions=pr.actions.filter(x=>x!==a);save();return send(res,200,{})}
   }
   send(res,400,{error:'bad request'});
