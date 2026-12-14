@@ -82,7 +82,7 @@ function projectPdf(p,q=''){
   cover(doc,p);doc.coverPage=true;doc.addPage();
   const late=(p.milestones||[]).some(m=>!m.done&&daysLeft(m.date)<0);
   header(doc,'Action plan - '+p.name,[p.description||'',`Responsible: ${p.responsible||'-'}   |   Country: ${p.country||'-'}`,`Planning status: ${late?'Delayed':'On track'}`,`Generated on ${today()}   |   Overall advancement: ${avg(p.actions)}%   |   ${A.length} action(s)${q?` (filter: "${q}")`:''}`].filter(Boolean));
-  for(const [t,v] of [['Project notes',p.projectNotes],['Meeting participants',p.attendees],['Meeting notes',p.notes]])if(v&&v.trim()){
+  for(const [t,v] of [['Diffusion list',[...new Set(p.actions.map(a=>(a.responsible||'').trim()).filter(Boolean))].join(', ')],['Project notes',p.projectNotes]])if(v&&v.trim()){
     doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text(t,doc.page.margins.left);doc.moveDown(.2);
     doc.font('Helvetica').fontSize(9).fillColor('#334').text(v.trim(),{width:doc.page.width-doc.page.margins.left-doc.page.margins.right});doc.moveDown(.8)}
   const ML=[...(p.milestones||[])].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
