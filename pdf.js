@@ -1,7 +1,7 @@
 const PDFDocument=require('pdfkit'),path=require('path');
 const LOGO=path.join(__dirname,'public','logo.png');
 const today=()=>new Date().toISOString().slice(0,10);
-const daysLeft=d=>d?Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5):null;
+const daysLeft=(d,reference=today())=>d?Math.round((new Date(d+'T00:00:00')-new Date(reference+'T00:00:00'))/864e5):null;
 const PAL=['#5b5bd6','#2fb170','#e8a33d','#d9534f','#3aa7c9','#a05bd6','#8a8f99','#e06aa0'];
 
 function header(doc,title,lines){
@@ -79,13 +79,13 @@ function projectPdf(p,q=''){
       const bg=m.done?'#c9efd8':n===null?undefined:n<0?'#fdecea':'#fff3c4',col=m.done?'#14693a':n===null?undefined:n<0?'#d62d20':'#7a5b00';
       return [m.name,m.date||'',{text:st,bg,color:col,bold:true}]}));
     doc.moveDown(1);doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text('Action plan',doc.page.margins.left);doc.moveDown(.3);}
-  const rows=A.map(a=>{const n=daysLeft(a.due),done=a.progress>=100;
+  const rows=A.map(a=>{const n=daysLeft(a.due,a.completedAt||today()),done=a.progress>=100;
     const bg=done?'#c9efd8':undefined,col=done?'#14693a':undefined;
-    const dl=n===null?'':`${n} day${Math.abs(n)===1?'':'s'}${n<0?' (overdue)':''}`;
+    const dl=n===null?'':a.completedAt?(n<0?`${-n} day${n===-1?'':'s'} late`:n===0?'On due date':`${n} day${n===1?'':'s'} early`):`${n} day${Math.abs(n)===1?'':'s'}${n<0?' (overdue)':''}`;
     const dbg=done?bg:n===null?undefined:n<1?'#fdecea':n<=5?'#fff3c4':'#e3f6ec';
     const dcol=done?col:n===null?undefined:n<1?'#d62d20':n<=5?'#7a5b00':'#1b7a46';
-    return [{text:a.created,bg,color:col},{text:a.subject,bg,color:col},{text:a.comments,bg,color:col},{text:a.responsible,bg,color:col},{text:a.due,bg,color:col},{text:dl,bg:dbg,color:dcol,bold:!done&&n!==null&&n<1},{text:a.progress+'%',bg,color:col}]});
-  table(doc,[{h:'Creation date',w:7},{h:'Subject',w:20},{h:'Comments',w:20},{h:'Responsible',w:11},{h:'Due date',w:8},{h:'Days left',w:9},{h:'% of advancement',w:8}],rows);
+    return [{text:a.created,bg,color:col},{text:a.subject,bg,color:col},{text:a.comments,bg,color:col},{text:a.responsible,bg,color:col},{text:a.completedAt||'',bg,color:col},{text:a.due,bg,color:col},{text:dl,bg:dbg,color:dcol,bold:!done&&n!==null&&n<1},{text:a.progress+'%',bg,color:col}]});
+  table(doc,[{h:'Creation date',w:7},{h:'Subject',w:20},{h:'Comments',w:18},{h:'Responsible',w:10},{h:'Achieved on',w:10},{h:'Due date',w:8},{h:'Days left / result',w:11},{h:'% of advancement',w:8}],rows);
   if(!rows.length)doc.fillColor('#667').fontSize(10).text('No actions.');
   footer(doc);doc.end();return doc;
 }

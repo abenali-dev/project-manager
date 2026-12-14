@@ -2,7 +2,7 @@ const {zipSync}=require('fflate');
 
 const xml=s=>String(s??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 const col=n=>{let s='';for(;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
-const dayDiff=d=>d?Math.round((new Date(d+'T00:00:00')-new Date(new Date().toISOString().slice(0,10)+'T00:00:00'))/864e5):null;
+const dayDiff=(d,reference=new Date().toISOString().slice(0,10))=>d?Math.round((new Date(d+'T00:00:00')-new Date(reference+'T00:00:00'))/864e5):null;
 const average=xs=>xs.length?Math.round(xs.reduce((n,a)=>n+(+a.progress||0),0)/xs.length):0;
 const status=m=>{if(m.done)return 'Achieved';const n=dayDiff(m.date);return n===null?'No date':n<0?`${-n} days late`:n===0?'Due today':`${n} days left`};
 
@@ -31,13 +31,13 @@ function buildWorkbook(sheets){
 function globalWorkbook(db){
  const projects=db.projects||[],contacts=db.contacts||[];
  const projectRows=[['Project ID','Project name','Description','Responsible','Country','Start date','End date','Meeting participants','Meeting notes','Action count','Completed actions','Average advancement (%)','Planning status']];
- const actionRows=[['Project ID','Project name','Action ID','Creation date','Subject','Author','Comments','Responsible','Due date','Days left','Advancement (%)']];
+ const actionRows=[['Project ID','Project name','Action ID','Creation date','Subject','Author','Comments','Responsible','Achievement date','Due date','Days left / result','Advancement (%)']];
  const milestoneRows=[['Project ID','Project name','Milestone ID','Milestone','Date','Achieved','Status','Days from date']];
  for(const p of projects){
   const actions=p.actions||[],milestones=p.milestones||[];
   const late=milestones.some(m=>!m.done&&dayDiff(m.date)<0);
   projectRows.push([p.id,p.name,p.description,p.responsible,p.country,p.start,p.end,p.attendees,p.notes,actions.length,actions.filter(a=>a.progress>=100).length,average(actions),late?'Delayed':'On track']);
-  for(const a of actions)actionRows.push([p.id,p.name,a.id,a.created,a.subject,a.author,a.comments,a.responsible,a.due,dayDiff(a.due),Number(a.progress)||0]);
+  for(const a of actions){const n=dayDiff(a.due,a.completedAt||new Date().toISOString().slice(0,10));const result=n===null?'':a.completedAt?(n<0?`${-n} day${n===-1?'':'s'} late`:n===0?'On due date':`${n} day${n===1?'':'s'} early`):`${n} day${Math.abs(n)===1?'':'s'}${n<0?' overdue':''}`;actionRows.push([p.id,p.name,a.id,a.created,a.subject,a.author,a.comments,a.responsible,a.completedAt,a.due,result,Number(a.progress)||0])}
   for(const m of milestones)milestoneRows.push([p.id,p.name,m.id,m.name,m.date,m.done?'Yes':'No',status(m),dayDiff(m.date)]);
  }
  const participantRows=[['Participant ID','Name','Email'],...contacts.map(c=>[c.id,c.name,c.email])];
