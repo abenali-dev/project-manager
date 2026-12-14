@@ -40,6 +40,37 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
 .ico{height:1.1em;width:1.1em;vertical-align:-.2em;margin-right:8px;filter:invert(1);mix-blend-mode:screen}.ico.dark{filter:none;mix-blend-mode:multiply;height:.9em;width:.9em}
 .tz{width:100%;min-height:80px;resize:vertical;margin-bottom:14px}.tzp{display:none;white-space:pre-wrap;margin:0 0 12px}@media print{.tz{display:none}.tzp:not(:empty){display:block}}
 .complete-btn{padding:4px 8px;background:#e3f6ec;color:#14693a;font-weight:700;border:1px solid #2fb170}.achieved{display:inline-block;padding:3px 7px;border-radius:5px;background:#c9efd8;color:#14693a;font-weight:700}
+.table-hint{display:none}
+@media(max-width:700px){
+ body{display:block;height:auto;min-height:100vh}
+ aside{width:100%;padding:10px 12px;display:grid;grid-template-columns:90px 1fr;align-items:center;gap:8px;overflow:hidden}
+ .brand{grid-column:1;margin:0;padding:4px 6px;max-width:90px}
+ aside h2{grid-column:2;margin:0}
+ #list{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 0 6px}
+ #list hr{display:none}
+ .proj{flex:0 0 auto;min-width:max-content;margin:0;padding:8px;font-size:13px}
+ .proj small{font-size:10px}
+ .by{display:none}
+ main{width:100%;padding:14px;overflow-x:hidden}
+ h1{font-size:22px;line-height:1.25}
+ .charts{grid-template-columns:1fr}
+ .pie{align-items:flex-start;flex-direction:column}
+ .chart{min-width:0}
+ .hist{gap:5px;overflow-x:auto}
+ .hc{min-width:50px}
+ table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+ table tr{display:table;width:max-content;min-width:100%;table-layout:auto}
+ th,td{padding:8px}
+ .row{display:grid;grid-template-columns:1fr;gap:8px}
+ .row input,.row select,.row button{width:100%;min-width:0;max-width:none!important}
+ #q{width:100%!important}
+ .ms .mc{min-width:140px}
+ main>div[style*="justify-content:space-between"]{gap:10px;align-items:flex-start;flex-wrap:wrap}
+ main>div[style*="justify-content:space-between"] span{display:flex;gap:6px;flex-wrap:wrap}
+ main>div.noprint{gap:10px;flex-wrap:wrap}
+ textarea{max-width:100%}
+ .table-hint{display:block;font-size:12px;color:#667;margin:-4px 0 8px}
+}
 </style></head><body>
 <aside><div class=brand><img src="/logo.png" alt="ALSTOM" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wm',textContent:'ALSTOM'}))"></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
 <main id=main></main>
@@ -121,7 +152,7 @@ function render(){
  <h3>Notes</h3><textarea class="tz noprint" placeholder="Notes of the meeting" style="min-height:120px" onchange="updP('${p.id}','notes',this.value)">${esc(p.notes)}</textarea><div class=tzp>${esc(p.notes)}</div>
  <h3 class=noprint>Action plan</h3><input class=noprint id=q placeholder="Filter by subject..." value="${esc(q)}" oninput="q=this.value;filt()" style="width:300px;margin-bottom:10px"><div class="row noprint"><input id=at placeholder="Subject"><select id=ar><option value="">Responsible</option>${C.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select><input id=ac placeholder="Comments">
  <input id=ad type=date title="Due date" style="max-width:150px"><input id=ag type=number min=0 max=100 value=0 style="max-width:80px;flex:none" title="% of advancement"><button onclick=addA()>Add</button></div>
- <table><tr><th>Creation date<th>Achieved<th>Achievement date<th>Subject<th>Comments<th>Responsible<th>Due date<th>Days left / result<th>% of advancement<th></tr>${A.map(a=>`<tr class="${a.progress>=100?'rdone':''}" data-s="${esc(a.subject.toLowerCase())}"><td>${esc(a.created)}<td>${a.completedAt?'<span class=achieved>✓</span>':`<button class=complete-btn title="Mark action achieved today" aria-label="Mark ${esc(a.subject)} achieved" onclick="closeA('${a.id}')">✓ Complete</button>`}<td>${esc(a.completedAt||'')}<td>${ed(a,'subject')}<td>${ed(a,'comments')}<td>${sel(a)}
+ <p class="table-hint">Swipe the action table sideways to see all columns.</p><table><tr><th>Creation date<th>Achieved<th>Achievement date<th>Subject<th>Comments<th>Responsible<th>Due date<th>Days left / result<th>% of advancement<th></tr>${A.map(a=>`<tr class="${a.progress>=100?'rdone':''}" data-s="${esc(a.subject.toLowerCase())}"><td>${esc(a.created)}<td>${a.completedAt?'<span class=achieved>✓</span>':`<button class=complete-btn title="Mark action achieved today" aria-label="Mark ${esc(a.subject)} achieved" onclick="closeA('${a.id}')">✓ Complete</button>`}<td>${esc(a.completedAt||'')}<td>${ed(a,'subject')}<td>${ed(a,'comments')}<td>${sel(a)}
  <td><input type=date value="${esc(a.due)}" onchange="upd('${a.id}','due',this.value)" class=due>${leftCell(a.due,a.completedAt)}<td style="min-width:150px"><div style="display:flex;gap:6px;align-items:center"><input type=number min=0 max=100 value=${a.progress} onchange="upd('${a.id}','progress',this.value)" style="width:62px">%<div class=bar style="flex:1;margin:0"><i style="width:${a.progress}%"></i></div></div>
  <td><button class=d onclick="delA('${a.id}')">✕</button></tr>`).join('')||'<tr><td colspan=10 class=muted>No actions yet.</tr>'}</table>
  <div class=noprint><h3>Send the report</h3><p class=muted>Only responsibles with at least one assigned action are listed. Opens your email app with the report prefilled.</p>
