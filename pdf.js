@@ -94,11 +94,12 @@ function projectPdf(p,q=''){
     doc.moveDown(1);doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text('Action plan',doc.page.margins.left);doc.moveDown(.3);}
   const rows=A.map(a=>{const n=daysLeft(a.due,a.completedAt||today()),done=a.progress>=100;
     const bg=done?'#c9efd8':undefined,col=done?'#14693a':undefined;
+    const st=done&&a.completedAt?{t:'Achieved'}:done?{t:'Complete'}:daysLeft(a.due)<0?{t:'Late',bg:'#fee2e2',c:'#b91c1c'}:{t:'On going',bg:'#dbeafe',c:'#1d4ed8'};
     const dl=n===null?'':a.completedAt?(n<0?`${-n} day${n===-1?'':'s'} late`:n===0?'On due date':`${n} day${n===1?'':'s'} early`):`${n} day${Math.abs(n)===1?'':'s'}${n<0?' (overdue)':''}`;
     const dbg=done?bg:n===null?undefined:n<1?'#fdecea':n<=5?'#fff3c4':'#e3f6ec';
     const dcol=done?col:n===null?undefined:n<1?'#d62d20':n<=5?'#7a5b00':'#1b7a46';
-    return [{text:a.created,bg,color:col},{text:a.subject,bg,color:col},{text:a.comments,bg,color:col},{text:a.responsible,bg,color:col},{text:a.completedAt||'',bg,color:col},{text:a.due,bg,color:col},{text:dl,bg:dbg,color:dcol,bold:!done&&n!==null&&n<1},{text:a.progress+'%',bg,color:col}]});
-  table(doc,[{h:'Creation date',w:7},{h:'Subject',w:20},{h:'Comments',w:18},{h:'Responsible',w:10},{h:'Achieved on',w:10},{h:'Due date',w:8},{h:'Days left / result',w:11},{h:'% of advancement',w:8}],rows);
+    return [{text:a.created,bg,color:col},{text:a.subject,bg,color:col},{text:a.comments,bg,color:col},{text:a.responsible,bg,color:col},{text:a.due,bg,color:col},{text:st.t,bg:st.bg||bg,color:st.c||col,bold:true},{text:done?a.completedAt||'':'',bg,color:col},{text:dl,bg:dbg,color:dcol,bold:!done&&n!==null&&n<1},{text:a.progress+'%',bg,color:col}]});
+  table(doc,[{h:'Creation date',w:7},{h:'Subject',w:18},{h:'Comments',w:15},{h:'Responsible',w:10},{h:'Due date',w:8},{h:'Achieved',w:8},{h:'Achievement date',w:9},{h:'Days left / result',w:11},{h:'% of advancement',w:8}],rows);
   if(!rows.length)doc.fillColor('#667').fontSize(10).text('No actions.');
   footer(doc);doc.end();return doc;
 }
