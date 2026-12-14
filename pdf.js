@@ -16,9 +16,9 @@ function header(doc,title,lines){
 }
 function footer(doc){
   const r=doc.bufferedPageRange();
-  for(let i=0;i<r.count;i++){doc.switchToPage(i);doc.page.margins.bottom=0;doc.fontSize(8).fillColor('#889').font('Helvetica')
+  for(let i=r.count>1&&doc.coverPage?1:0;i<r.count;i++){doc.switchToPage(i);doc.page.margins.bottom=0;doc.fontSize(8).fillColor('#889').font('Helvetica')
     .text('by Abdelhadi BENALI',doc.page.margins.left,doc.page.height-26,{lineBreak:false})
-    .text(`Page ${i+1} / ${r.count}`,0,doc.page.height-26,{align:'right',width:doc.page.width-doc.page.margins.right,lineBreak:false})}
+    .text(`Page ${i+(doc.coverPage?0:1)} / ${r.count-(doc.coverPage?1:0)}`,0,doc.page.height-26,{align:'right',width:doc.page.width-doc.page.margins.right,lineBreak:false})}
 }
 function table(doc,cols,rows,opt={}){
   const x0=doc.page.margins.left,W=doc.page.width-x0-doc.page.margins.right,tot=cols.reduce((s,c)=>s+c.w,0);
@@ -64,12 +64,25 @@ function hist(doc,title,items,x,y,w){
 }
 const avg=l=>l.length?Math.round(l.reduce((s,a)=>s+a.progress,0)/l.length):0;
 
+function cover(doc,p){
+  const W=doc.page.width,H=doc.page.height;
+  doc.rect(0,0,W,14).fill('#1c2330');doc.rect(0,H-14,W,14).fill('#1c2330');
+  try{doc.image(LOGO,(W-260)/2,70,{fit:[260,90],align:'center'})}catch{}
+  doc.moveTo(W/2-40,200).lineTo(W/2+40,200).strokeColor('#5b5bd6').lineWidth(3).stroke();
+  doc.fillColor('#667').font('Helvetica').fontSize(13).text('ACTION PLAN REPORT',0,225,{align:'center',width:W,characterSpacing:3});
+  doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(34).text(p.name,80,262,{align:'center',width:W-160});
+  const y=doc.y+14;
+  if(p.description)doc.fillColor('#667').font('Helvetica').fontSize(13).text(p.description,120,y,{align:'center',width:W-240});
+  doc.fillColor('#445').font('Helvetica').fontSize(12).text('Exported on '+today(),0,H-120,{align:'center',width:W});
+  doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(14).text('Abdelhadi BENALI',0,H-98,{align:'center',width:W});
+}
 function projectPdf(p,q=''){
   const doc=new PDFDocument({size:'A4',layout:'landscape',margin:36,bufferPages:true});
   const A=p.actions.filter(a=>(a.subject||'').toLowerCase().includes(q.toLowerCase()));
+  cover(doc,p);doc.coverPage=true;doc.addPage();
   const late=(p.milestones||[]).some(m=>!m.done&&daysLeft(m.date)<0);
   header(doc,'Action plan - '+p.name,[p.description||'',`Responsible: ${p.responsible||'-'}   |   Country: ${p.country||'-'}`,`Planning status: ${late?'Delayed':'On track'}`,`Generated on ${today()}   |   Overall advancement: ${avg(p.actions)}%   |   ${A.length} action(s)${q?` (filter: "${q}")`:''}`].filter(Boolean));
-  for(const [t,v] of [['Meeting participants',p.attendees],['Notes',p.notes]])if(v&&v.trim()){
+  for(const [t,v] of [['Project notes',p.projectNotes],['Meeting participants',p.attendees],['Meeting notes',p.notes]])if(v&&v.trim()){
     doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text(t,doc.page.margins.left);doc.moveDown(.2);
     doc.font('Helvetica').fontSize(9).fillColor('#334').text(v.trim(),{width:doc.page.width-doc.page.margins.left-doc.page.margins.right});doc.moveDown(.8)}
   const ML=[...(p.milestones||[])].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
