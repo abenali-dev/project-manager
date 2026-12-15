@@ -62,7 +62,7 @@ http.createServer((req,res)=>{
   if(p[2]==='actions'){
    if(p.length===3&&req.method==='POST'){const a={id:id(),created:new Date().toISOString().slice(0,10),subject:b.subject||'Untitled',author:b.author||'',comments:b.comments||'',responsible:b.responsible||'',due:b.due||'',progress:Math.max(0,Math.min(100,+b.progress||0)),completedAt:''};pr.actions.push(a);save();return send(res,201,a)}
    const a=pr.actions.find(x=>x.id===p[3]);if(!a)return send(res,404,{error:'not found'});
-   if(req.method==='PUT'){for(const k of['subject','author','comments','responsible','due','progress','completedAt'])if(b[k]!==undefined)a[k]=k==='progress'?Math.max(0,Math.min(100,+b[k]||0)):b[k];save();return send(res,200,a)}
+   if(req.method==='PUT'){for(const k of['subject','author','comments','responsible','due','progress','completedAt'])if(b[k]!==undefined)a[k]=k==='progress'?Math.max(0,Math.min(100,+b[k]||0)):b[k];if(a.progress<100)a.completedAt='';save();return send(res,200,a)}
    if(req.method==='DELETE'){pr.actions=pr.actions.filter(x=>x!==a);save();return send(res,200,{})}
   }
   send(res,400,{error:'bad request'});
