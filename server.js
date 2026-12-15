@@ -15,11 +15,12 @@ const id=()=>crypto.randomBytes(4).toString('hex');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const send=(r,c,b)=>{r.writeHead(c,{'Content-Type':'application/json'});r.end(JSON.stringify(b))};
 http.createServer((req,res)=>{
+ const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return z(d.getDate())+z(d.getMonth()+1)+d.getFullYear()};
  const u=new URL(req.url,'http://x'),p=u.pathname.split('/').filter(Boolean);
  if(p[0]==='api'&&p[1]==='health')return send(res,200,{ok:1});
  if(p[0]==='api'&&p[1]==='export'&&p[2]==='excel'&&req.method==='GET'){
   const file=globalWorkbook(db);
-  res.writeHead(200,{'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','Content-Disposition':'attachment; filename="project-management-export.xlsx"','Content-Length':file.length});
+  res.writeHead(200,{'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','Content-Disposition':`attachment; filename="project-management-export_${stamp()}.xlsx"`,'Content-Length':file.length});
   return res.end(file);
  }
  if(p[0]!=='api'){
@@ -32,7 +33,7 @@ http.createServer((req,res)=>{
   if(p[1]==='report'&&req.method==='GET'){
    const pr=p[2]==='global'?null:db.projects.find(x=>x.id===p[2]);
    if(p[2]!=='global'&&!pr)return send(res,404,{error:'not found'});
-   const name=(pr?'action-plan-'+pr.name:'global-report').replace(/[^\w-]+/g,'_')+'.pdf';
+   const name=(pr?'action-plan-'+pr.name:'global-report').replace(/[^\w-]+/g,'_')+'_'+stamp()+'.pdf';
    res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="${name}"`});
    return (pr?projectPdf(pr,u.searchParams.get('q')||''):globalPdf(db.projects)).pipe(res);
   }
