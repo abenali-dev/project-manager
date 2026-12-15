@@ -99,7 +99,7 @@ function projectPdf(p,q=''){
     const dbg=done?bg:n===null?undefined:n<1?'#fdecea':n<=5?'#fff3c4':'#e3f6ec';
     const dcol=done?col:n===null?undefined:n<1?'#d62d20':n<=5?'#7a5b00':'#1b7a46';
     return [{text:a.created,bg,color:col},{text:a.subject,bg,color:col},{text:a.comments,bg,color:col},{text:a.responsible,bg,color:col},{text:a.due,bg,color:col},{text:st.t,bg:st.bg||bg,color:st.c||col,bold:true},{text:done?a.completedAt||'':'',bg,color:col},{text:dl,bg:dbg,color:dcol,bold:!done&&n!==null&&n<1},{text:a.progress+'%',bg,color:col}]});
-  table(doc,[{h:'Creation date',w:7},{h:'Subject',w:18},{h:'Comments',w:15},{h:'Responsible',w:10},{h:'Due date',w:8},{h:'Achieved',w:8},{h:'Achievement date',w:9},{h:'Days left / result',w:11},{h:'% of advancement',w:8}],rows);
+  table(doc,[{h:'Creation date',w:7},{h:'Subject',w:18},{h:'Comments',w:15},{h:'Responsible',w:10},{h:'Due date',w:8},{h:'Status',w:8},{h:'Achievement date',w:9},{h:'Days left / result',w:11},{h:'% of advancement',w:8}],rows);
   if(!rows.length)doc.fillColor('#667').fontSize(10).text('No actions.');
   footer(doc);doc.end();return doc;
 }
@@ -109,6 +109,14 @@ function globalPdf(projects){
   header(doc,'Global report',[`Generated on ${today()}   |   ${projects.length} project(s)   |   ${all.length} action(s)   |   Overall advancement: ${avg(all)}%`]);
   table(doc,[{h:'Project',w:16},{h:'Responsible',w:10},{h:'Country',w:8},{h:'Actions',w:6},{h:'Completed (100%)',w:9},{h:'% of advancement',w:9},{h:'Planning status',w:10}],
     projects.map(p=>{const late=(p.milestones||[]).some(m=>!m.done&&daysLeft(m.date)<0);return [p.name,p.responsible||'',p.country||'',p.actions.length,p.actions.filter(a=>a.progress>=100).length,avg(p.actions)+'%',late?{text:'Delayed',bg:'#fff3c4',color:'#7a5b00',bold:true}:'On track']}));
+  const withNotes=projects.filter(p=>p.projectNotes&&p.projectNotes.trim());
+  if(withNotes.length){
+    doc.addPage();doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(13).text('Project notes',36);doc.moveDown(.6);
+    for(const p of withNotes){
+      doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(10.5).text(p.name);doc.moveDown(.2);
+      doc.font('Helvetica').fontSize(9).fillColor('#334').text(p.projectNotes.trim(),{width:doc.page.width-72});doc.moveDown(.9);
+    }
+  }
   const half=(doc.page.width-72)/2,x1=36,x2=36+half+10,w=half-10;
   doc.addPage();let y=doc.page.margins.top;
   const pv=projects.map(p=>({n:p.name,v:p.actions.length})),pp=projects.map(p=>({n:p.name,v:avg(p.actions),col:'#2fb170'}));
