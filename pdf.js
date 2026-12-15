@@ -109,6 +109,14 @@ function globalPdf(projects){
   header(doc,'Global report',[`Generated on ${today()}   |   ${projects.length} project(s)   |   ${all.length} action(s)   |   Overall advancement: ${avg(all)}%`]);
   table(doc,[{h:'Project',w:16},{h:'Responsible',w:10},{h:'Country',w:8},{h:'Actions',w:6},{h:'Completed (100%)',w:9},{h:'% of advancement',w:9},{h:'Planning status',w:10}],
     projects.map(p=>{const late=(p.milestones||[]).some(m=>!m.done&&daysLeft(m.date)<0);return [p.name,p.responsible||'',p.country||'',p.actions.length,p.actions.filter(a=>a.progress>=100).length,avg(p.actions)+'%',late?{text:'Delayed',bg:'#fff3c4',color:'#7a5b00',bold:true}:'On track']}));
+  const withNotes=projects.filter(p=>p.projectNotes&&p.projectNotes.trim());
+  if(withNotes.length){
+    doc.addPage();doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(13).text('Project notes',36);doc.moveDown(.6);
+    for(const p of withNotes){
+      doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(10.5).text(p.name);doc.moveDown(.2);
+      doc.font('Helvetica').fontSize(9).fillColor('#334').text(p.projectNotes.trim(),{width:doc.page.width-72});doc.moveDown(.9);
+    }
+  }
   const half=(doc.page.width-72)/2,x1=36,x2=36+half+10,w=half-10;
   doc.addPage();let y=doc.page.margins.top;
   const pv=projects.map(p=>({n:p.name,v:p.actions.length})),pp=projects.map(p=>({n:p.name,v:avg(p.actions),col:'#2fb170'}));
