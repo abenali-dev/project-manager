@@ -86,12 +86,21 @@ function projectPdf(p,q=''){
     doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text(t,doc.page.margins.left);doc.moveDown(.2);
     doc.font('Helvetica').fontSize(9).fillColor('#334').text(v.trim(),{width:doc.page.width-doc.page.margins.left-doc.page.margins.right});doc.moveDown(.8)}
   const ML=[...(p.milestones||[])].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+  const names=[...new Set(p.actions.map(a=>a.responsible||'Unassigned'))];
+  const AC=names.map((n,i)=>{const l=p.actions.filter(a=>(a.responsible||'Unassigned')===n);return{n,v:l.length,pc:avg(l),col:PAL[i%PAL.length]}});
   if(ML.length){doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text('Planning & Milestones');doc.moveDown(.3);
     table(doc,[{h:'Milestone',w:30},{h:'Date',w:10},{h:'Status',w:14}],ML.map(m=>{const n=daysLeft(m.date);
       const st=m.done?'Achieved':n===null?'No date':n<0?`${-n} day(s) late`:n===0?'Today':`${n} day(s) left`;
       const bg=m.done?'#c9efd8':n===null?undefined:n<0?'#fdecea':'#fff3c4',col=m.done?'#14693a':n===null?undefined:n<0?'#d62d20':'#7a5b00';
       return [m.name,m.date||'',{text:st,bg,color:col,bold:true}]}));
-    doc.moveDown(1);doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text('Action plan',doc.page.margins.left);doc.moveDown(.3);}
+    doc.moveDown(1);}
+  if(AC.length){
+    const half=(doc.page.width-72)/2,x1=36,x2=36+half+10,w=half-10;
+    let y=doc.y+6;if(y+170>doc.page.height-60){doc.addPage();y=doc.page.margins.top}
+    doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text('Per actor',x1,y);y+=20;
+    pie(doc,'Actions per actor',AC,x1,y);hist(doc,'% of advancement per actor',AC.map(x=>({n:x.n,v:x.pc,col:x.col})),x2,y,w);
+  }
+  doc.addPage();doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(11).text('Action plan',doc.page.margins.left);doc.moveDown(.3);
   const rows=A.map(a=>{const n=daysLeft(a.due,a.completedAt||today()),done=a.progress>=100;
     const bg=done?'#c9efd8':undefined,col=done?'#14693a':undefined;
     const st=done&&a.completedAt?{t:'Achieved'}:done?{t:'Complete'}:daysLeft(a.due)<0?{t:'Late',bg:'#fee2e2',c:'#b91c1c'}:{t:'On going',bg:'#dbeafe',c:'#1d4ed8'};
