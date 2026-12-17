@@ -1,6 +1,8 @@
 const {projectPdf,globalPdf}=require('./pdf');
 const {globalWorkbook}=require('./xlsx');
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const auth=require('./auth');
+try{auth.configure(process.env)}catch(e){console.error('auth: '+e.message);process.exit(1)}
 const DATA=process.env.DATA_FILE||path.join(__dirname,'data.json');
 let db={projects:[],contacts:[]};
 try{db=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch{}
@@ -14,10 +16,18 @@ const save=()=>fs.writeFileSync(DATA,JSON.stringify(db,null,1));
 const id=()=>crypto.randomBytes(4).toString('hex');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const send=(r,c,b)=>{r.writeHead(c,{'Content-Type':'application/json'});r.end(JSON.stringify(b))};
-http.createServer((req,res)=>{
+const fail=(res,e)=>{console.error(e&&e.stack||e);if(!res.headersSent)send(res,500,{error:'internal error'})};
+http.createServer((req,res)=>{try{
+ auth.setHeaders(req,res);
  const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return z(d.getDate())+z(d.getMonth()+1)+d.getFullYear()};
  const u=new URL(req.url,'http://x'),p=u.pathname.split('/').filter(Boolean);
  if(p[0]==='api'&&p[1]==='health')return send(res,200,{ok:1});
+ if(p[0]==='api'){
+  if(!auth.originOk(req))return send(res,403,{error:'forbidden'});
+  if(p[1]==='session'&&p.length===2&&req.method==='GET')return send(res,200,{authenticated:!!auth.session(req)});
+  const open=p.length===2&&req.method==='POST'&&(p[1]==='login'||p[1]==='logout');
+  if(!open&&!auth.session(req))return send(res,401,{error:'unauthorized'});
+ }
  if(p[0]==='api'&&p[1]==='export'&&p[2]==='excel'&&req.method==='GET'){
   const file=globalWorkbook(db);
   res.writeHead(200,{'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','Content-Disposition':`attachment; filename="project-management-export_${stamp()}.xlsx"`,'Content-Length':file.length});
@@ -28,8 +38,12 @@ http.createServer((req,res)=>{
   if(!f.startsWith(path.join(__dirname,'public'))||!fs.existsSync(f))f=path.join(__dirname,'public','index.html');
   res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'text/plain'});return fs.createReadStream(f).pipe(res);
  }
- let body='';req.on('data',d=>body+=d);req.on('end',()=>{
+ let body='',size=0,tooBig=false;
+ req.on('data',d=>{size+=d.length;if(size>auth.BODY_LIMIT){if(!tooBig){tooBig=true;res.setHeader('Connection','close');send(res,413,{error:'payload too large'})}return}body+=d});
+ req.on('end',()=>{try{if(tooBig)return;
   let b={};try{b=JSON.parse(body||'{}')}catch{}
+  if(p[0]==='api'&&p[1]==='login'&&p.length===2&&req.method==='POST')return auth.login(req,res,b);
+  if(p[0]==='api'&&p[1]==='logout'&&p.length===2&&req.method==='POST')return auth.logout(req,res);
   if(p[1]==='report'&&req.method==='GET'){
    const pr=p[2]==='global'?null:db.projects.find(x=>x.id===p[2]);
    if(p[2]!=='global'&&!pr)return send(res,404,{error:'not found'});
@@ -67,5 +81,6 @@ http.createServer((req,res)=>{
    if(req.method==='DELETE'){pr.actions=pr.actions.filter(x=>x!==a);save();return send(res,200,{})}
   }
   send(res,400,{error:'bad request'});
+ }catch(e){fail(res,e)}
  });
-}).listen(process.env.PORT||8080,'0.0.0.0',()=>console.log('up'));
+ }catch(e){fail(res,e)}}).listen(process.env.PORT||8080,'0.0.0.0',()=>console.log('up'));

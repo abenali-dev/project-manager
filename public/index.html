@@ -77,12 +77,19 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
  .meeting-actions button{width:100%}
 }
 </style></head><body>
+<style>#loginBox{position:fixed;inset:0;background:#f4f6f8;display:flex;align-items:center;justify-content:center;z-index:99}#loginBox[hidden],#logoutBtn[hidden]{display:none}#loginBox form{background:#fff;padding:24px;border-radius:8px;width:300px;display:grid;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.1)}#loginBox input{padding:8px;font-size:16px}#loginErr{color:#b00020;min-height:1em;margin:0}</style>
+<div id=loginBox hidden><form onsubmit="doLogin(event)"><h2 style="margin:0">Sign in</h2><input id=lu name=username autocomplete=username placeholder=Username required><input id=lp type=password name=password autocomplete=current-password placeholder=Password required><button>Sign in</button><p id=loginErr></p></form></div>
+<button id=logoutBtn hidden onclick="doLogout()" style="position:fixed;top:8px;right:8px;z-index:50">Log out</button>
 <aside><div class=brand><img src="/logo.png" alt="ALSTOM" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wm',textContent:'ALSTOM'}))"></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
 <main id=main></main>
 <script>
 let P=[],C=[],cur=null,tab='plan',q='',msel=null;const $=s=>document.querySelector(s);
-const api=(m,u,b)=>fetch('/api'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>{if(r.status===401){location.reload();return new Promise(()=>{})}return r.json()});
+const api=(m,u,b)=>fetch('/api'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>{if(r.status===401){showLogin();return new Promise(()=>{})}return r.json()});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function showLogin(){document.getElementById('loginBox').hidden=false;document.getElementById('logoutBtn').hidden=true;document.getElementById('lp').value='';setTimeout(()=>document.getElementById('lu').focus(),0)}
+async function init(){const s=await fetch('/api/session').then(r=>r.json());if(!s.authenticated)return showLogin();document.getElementById('loginBox').hidden=true;document.getElementById('logoutBtn').hidden=false;load()}
+async function doLogin(e){e.preventDefault();const err=document.getElementById('loginErr');err.textContent='';const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('lu').value,password:document.getElementById('lp').value})});if(r.ok)return init();err.textContent=r.status===429?'Too many attempts. Try again later.':'Wrong username or password.'}
+async function doLogout(){await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'}});showLogin()}
 async function load(){P=await api('GET','');C=await api('GET','/contacts');if(!P.find(p=>p.id===cur))cur=P[0]?.id;render()}
 async function addP(){const n=$('#pn').value.trim();if(!n)return;const p=await api('POST','',{name:n,description:$('#pd').value,responsible:$('#pr').value,country:$('#pk').value});cur=p.id;tab='plan';load()}
 async function updP(i,k,v){await api('PUT','/'+i,{[k]:v});load()}
@@ -178,5 +185,5 @@ function render(){
  <div class=noprint><h3>Send the report</h3><p class=muted>Only responsibles with at least one assigned action are listed. Opens your email app with the report prefilled.</p>
  <table><tr><th>Responsible<th>Email<th>Actions<th></tr>${involved.map(n=>{const c=C.find(x=>x.name===n);return `<tr><td>${esc(n)}<td>${c&&c.email?esc(c.email):'<span class=over>no email - add it in Participants</span>'}<td>${A.filter(a=>a.responsible===n).length}<td><a href="${reportFor(p,n)}"><button>Send report</button></a></tr>`}).join('')||'<tr><td colspan=4 class=muted>No action assigned to a responsible yet.</tr>'}</table>
  ${involved.length?`<p><a href="${reportAll(p)}"><button>Send one grouped report to all ${involved.length} responsible${involved.length>1?'s':''}</button></a></p>`:''}</div>`;filt()}
-load();
+init();
 </script></body></html>
