@@ -52,7 +52,7 @@ http.createServer((req,res)=>{try{
      let dataEnd=next;if(raw.slice(dataEnd-2,dataEnd).toString()==='\r\n')dataEnd-=2;
      if(/name="audio"/i.test(headers)){
       const fm=headers.match(/filename="([^"]*)"/i),tm=headers.match(/content-type:\s*([^\r\n]+)/i);
-      fileName=fm?path.basename(fm[1]):'meeting.webm';fileType=tm?tm[1].trim().toLowerCase():'';
+      fileName=fm?path.basename(fm[1]):'meeting.webm';fileType=tm?tm[1].trim().toLowerCase().split(';')[0].trim():'';
       file=raw.slice(end+4,dataEnd);break;
      }
      pos=next;
