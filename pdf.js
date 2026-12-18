@@ -1,17 +1,18 @@
 const PDFDocument=require('pdfkit'),path=require('path');
-const LOGO=path.join(__dirname,'public','logo.png');
+const LOGO=path.join(__dirname,'public','appdel-mark.jpeg');
 const today=()=>new Date().toISOString().slice(0,10);
 const daysLeft=(d,reference=today())=>d?Math.round((new Date(d+'T00:00:00')-new Date(reference+'T00:00:00'))/864e5):null;
 const PAL=['#5b5bd6','#2fb170','#e8a33d','#d9534f','#3aa7c9','#a05bd6','#8a8f99','#e06aa0'];
 
 function header(doc,title,lines){
-  try{doc.image(LOGO,doc.page.margins.left,28,{height:40})}catch{}
-  doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(16).text(title,0,34,{align:'right',width:doc.page.width-doc.page.margins.right});
+  const right=doc.page.width-doc.page.margins.right;
+  try{doc.image(LOGO,right-42,22,{fit:[38,38],align:'center',valign:'center'})}catch{}
+  doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(16).text(title,doc.page.margins.left,34,{width:right-doc.page.margins.left-52,align:'right'});
   doc.font('Helvetica').fontSize(9).fillColor('#667');
   doc.y=74;doc.x=doc.page.margins.left;
   for(const l of lines)doc.text(l);
   doc.moveDown(.5);
-  doc.moveTo(doc.page.margins.left,doc.y).lineTo(doc.page.width-doc.page.margins.right,doc.y).strokeColor('#1c2330').lineWidth(1.5).stroke();
+  doc.moveTo(doc.page.margins.left,doc.y).lineTo(right,doc.y).strokeColor('#1c2330').lineWidth(1.5).stroke();
   doc.moveDown(.6);
 }
 function footer(doc){
@@ -67,7 +68,7 @@ const avg=l=>l.length?Math.round(l.reduce((s,a)=>s+a.progress,0)/l.length):0;
 function cover(doc,p){
   const W=doc.page.width,H=doc.page.height;
   doc.rect(0,0,W,14).fill('#1c2330');doc.rect(0,H-14,W,14).fill('#1c2330');
-  try{doc.image(LOGO,(W-260)/2,70,{fit:[260,90],align:'center'})}catch{}
+  try{doc.image(LOGO,W-112,34,{fit:[76,76],align:'center',valign:'center'})}catch{}
   doc.moveTo(W/2-40,200).lineTo(W/2+40,200).strokeColor('#5b5bd6').lineWidth(3).stroke();
   doc.fillColor('#667').font('Helvetica').fontSize(13).text('ACTION PLAN REPORT',0,225,{align:'center',width:W,characterSpacing:3});
   doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(34).text(p.name,80,262,{align:'center',width:W-160});
