@@ -86,7 +86,7 @@ function cover(doc,p){
   doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(14).text('Abdelhadi BENALI',0,H-98,{align:'center',width:W});
 }
 function projectPdf(p,q=''){
-  const doc=new PDFDocument({size:'A4',layout:'landscape',margin:36,bufferPages:true});
+  const doc=new PDFDocument({size:'A4',layout:'landscape',margins:{top:72,bottom:36,left:36,right:36},bufferPages:true});
   const A=p.actions.filter(a=>(a.subject||'').toLowerCase().includes(q.toLowerCase()));
   cover(doc,p);doc.coverPage=true;doc.addPage();
   const late=(p.milestones||[]).some(m=>!m.done&&daysLeft(m.date)<0);
@@ -122,7 +122,7 @@ function projectPdf(p,q=''){
   footer(doc);doc.end();return doc;
 }
 function globalPdf(projects){
-  const doc=new PDFDocument({size:'A4',layout:'landscape',margin:36,bufferPages:true});
+  const doc=new PDFDocument({size:'A4',layout:'landscape',margins:{top:72,bottom:36,left:36,right:36},bufferPages:true});
   const all=projects.flatMap(p=>p.actions);
   header(doc,'Global report',[`Generated on ${today()}   |   ${projects.length} project(s)   |   ${all.length} action(s)   |   Overall advancement: ${avg(all)}%`]);
   table(doc,[{h:'Project',w:16},{h:'Responsible',w:10},{h:'Country',w:8},{h:'Actions',w:6},{h:'Completed (100%)',w:9},{h:'% of advancement',w:9},{h:'Planning status',w:10}],
