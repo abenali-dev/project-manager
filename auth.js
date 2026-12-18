@@ -148,7 +148,7 @@ function setHeaders(req, res) {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
   if (isSecure(req)) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   if (req.url.startsWith('/api')) res.setHeader('Cache-Control', 'no-store');
 }
