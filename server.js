@@ -32,7 +32,7 @@ http.createServer((req,res)=>{try{
   const apiKey=process.env.OPENAI_API_KEY;
   if(!apiKey)return send(res,503,{error:'OpenAI API key is not configured'});
   const contentType=String(req.headers['content-type']||'');
-  const match=contentType.match(/^multipart\\/form-data;\\s*boundary=(?:"([^"]+)"|([^;]+))/i);
+  const match=contentType.match(/^multipart\/form-data;\s*boundary=(?:"([^"]+)"|([^;]+))/i);
   if(!match)return send(res,400,{error:'multipart form data required'});
   const boundary=match[1]||match[2];
   const chunks=[];let total=0,tooBig=false;
@@ -40,20 +40,18 @@ http.createServer((req,res)=>{try{
   req.on('end',async()=>{
    if(tooBig)return;
    try{
-    const raw=Buffer.concat(chunks);
-    const marker=Buffer.from('--'+boundary);
-    let file=null,fileType='',fileName='';
-    let pos=0;
+    const raw=Buffer.concat(chunks),marker=Buffer.from('--'+boundary);
+    let file=null,fileType='',fileName='',pos=0;
     while((pos=raw.indexOf(marker,pos))!==-1){
      pos+=marker.length;
      if(raw.slice(pos,pos+2).toString()==='--')break;
-     if(raw.slice(pos,pos+2).toString()==='\\r\\n')pos+=2;
-     const end=raw.indexOf(Buffer.from('\\r\\n\\r\\n'),pos);if(end<0)break;
+     if(raw.slice(pos,pos+2).toString()==='\r\n')pos+=2;
+     const end=raw.indexOf(Buffer.from('\r\n\r\n'),pos);if(end<0)break;
      const headers=raw.slice(pos,end).toString('utf8');
      const next=raw.indexOf(marker,end+4);if(next<0)break;
-     let dataEnd=next;if(raw.slice(dataEnd-2,dataEnd).toString()==='\\r\\n')dataEnd-=2;
+     let dataEnd=next;if(raw.slice(dataEnd-2,dataEnd).toString()==='\r\n')dataEnd-=2;
      if(/name="audio"/i.test(headers)){
-      const fm=headers.match(/filename="([^"]*)"/i),tm=headers.match(/content-type:\\s*([^\\r\\n]+)/i);
+      const fm=headers.match(/filename="([^"]*)"/i),tm=headers.match(/content-type:\s*([^\r\n]+)/i);
       fileName=fm?path.basename(fm[1]):'meeting.webm';fileType=tm?tm[1].trim().toLowerCase():'';
       file=raw.slice(end+4,dataEnd);break;
      }
