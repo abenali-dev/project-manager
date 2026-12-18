@@ -69,7 +69,7 @@ http.createServer((req,res)=>{try{
     form.append('prompt','Réunion professionnelle en français. Vocabulaire possible : Alstom, CND, COFREND, MI20, RER NG, chaudronnerie, métallurgie, qualité industrielle.');
     const upstream=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+apiKey},body:form,signal:AbortSignal.timeout(180000)});
     const result=await upstream.json().catch(()=>({}));
-    if(!upstream.ok){console.error('OpenAI transcription error:',upstream.status,result.error?.type||'unknown');return send(res,502,{error:'Transcription provider error ('+upstream.status+')'})}
+    if(!upstream.ok){console.error('OpenAI transcription error:',upstream.status,result.error?.type||'unknown',result.error?.code||'no_code');return send(res,502,{error:'OpenAI '+upstream.status+': '+(result.error?.code||result.error?.type||'provider_error')})}
     return send(res,200,{text:result.text||''});
    }catch(e){console.error('transcription failed:',e.message);return send(res,500,{error:'transcription failed'})}
   });
