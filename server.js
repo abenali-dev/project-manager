@@ -14,7 +14,7 @@ for(const p of db.projects)for(const a of p.actions){a.subject??=a.title||'';a.a
 db.contacts??=[];
 const save=()=>fs.writeFileSync(DATA,JSON.stringify(db,null,1));
 const id=()=>crypto.randomBytes(4).toString('hex');
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json'};
 const send=(r,c,b)=>{r.writeHead(c,{'Content-Type':'application/json'});r.end(JSON.stringify(b))};
 const fail=(res,e)=>{console.error(e&&e.stack||e);if(!res.headersSent)send(res,500,{error:'internal error'})};
 http.createServer((req,res)=>{try{
@@ -27,6 +27,55 @@ http.createServer((req,res)=>{try{
   if(p[1]==='session'&&p.length===2&&req.method==='GET')return send(res,200,{authenticated:!!auth.session(req)});
   const open=p.length===2&&req.method==='POST'&&(p[1]==='login'||p[1]==='logout');
   if(!open&&!auth.session(req))return send(res,401,{error:'unauthorized'});
+ }
+ if(p[0]==='api'&&p[1]==='transcribe'&&req.method==='POST'){
+  const apiKey=process.env.OPENAI_API_KEY;
+  if(!apiKey)return send(res,503,{error:'OpenAI API key is not configured'});
+  const contentType=String(req.headers['content-type']||'');
+  const match=contentType.match(/^multipart\\/form-data;\\s*boundary=(?:"([^"]+)"|([^;]+))/i);
+  if(!match)return send(res,400,{error:'multipart form data required'});
+  const boundary=match[1]||match[2];
+  const chunks=[];let total=0,tooBig=false;
+  req.on('data',chunk=>{total+=chunk.length;if(total>26*1024*1024){tooBig=true;res.setHeader('Connection','close');if(!res.headersSent)send(res,413,{error:'audio file exceeds 24 MB'});return}if(!tooBig)chunks.push(chunk)});
+  req.on('end',async()=>{
+   if(tooBig)return;
+   try{
+    const raw=Buffer.concat(chunks);
+    const marker=Buffer.from('--'+boundary);
+    let file=null,fileType='',fileName='';
+    let pos=0;
+    while((pos=raw.indexOf(marker,pos))!==-1){
+     pos+=marker.length;
+     if(raw.slice(pos,pos+2).toString()==='--')break;
+     if(raw.slice(pos,pos+2).toString()==='\\r\\n')pos+=2;
+     const end=raw.indexOf(Buffer.from('\\r\\n\\r\\n'),pos);if(end<0)break;
+     const headers=raw.slice(pos,end).toString('utf8');
+     const next=raw.indexOf(marker,end+4);if(next<0)break;
+     let dataEnd=next;if(raw.slice(dataEnd-2,dataEnd).toString()==='\\r\\n')dataEnd-=2;
+     if(/name="audio"/i.test(headers)){
+      const fm=headers.match(/filename="([^"]*)"/i),tm=headers.match(/content-type:\\s*([^\\r\\n]+)/i);
+      fileName=fm?path.basename(fm[1]):'meeting.webm';fileType=tm?tm[1].trim().toLowerCase():'';
+      file=raw.slice(end+4,dataEnd);break;
+     }
+     pos=next;
+    }
+    const allowed=new Set(['audio/webm','audio/mp4','audio/m4a','audio/ogg','audio/mpeg','audio/wav','audio/x-wav']);
+    if(!file||!file.length)return send(res,400,{error:'audio file missing'});
+    if(!allowed.has(fileType))return send(res,415,{error:'unsupported audio format: '+fileType});
+    const ext=path.extname(fileName).toLowerCase();
+    if(!['.webm','.mp4','.m4a','.ogg','.mp3','.wav','.mpeg','.mpga'].includes(ext))return send(res,415,{error:'unsupported audio filename'});
+    const form=new FormData();
+    form.append('file',new Blob([file],{type:fileType}),fileName);
+    form.append('model','gpt-transcribe');
+    form.append('language','fr');
+    form.append('prompt','Réunion professionnelle en français. Vocabulaire possible : Alstom, CND, COFREND, MI20, RER NG, chaudronnerie, métallurgie, qualité industrielle.');
+    const upstream=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+apiKey},body:form,signal:AbortSignal.timeout(180000)});
+    const result=await upstream.json().catch(()=>({}));
+    if(!upstream.ok){console.error('OpenAI transcription error:',upstream.status,result.error?.type||'unknown');return send(res,502,{error:'Transcription provider error ('+upstream.status+')'})}
+    return send(res,200,{text:result.text||''});
+   }catch(e){console.error('transcription failed:',e.message);return send(res,500,{error:'transcription failed'})}
+  });
+  return;
  }
  if(p[0]==='api'&&p[1]==='export'&&p[2]==='excel'&&req.method==='GET'){
   const file=globalWorkbook(db);
