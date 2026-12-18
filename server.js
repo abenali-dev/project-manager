@@ -36,7 +36,7 @@ http.createServer((req,res)=>{try{
   if(!match)return send(res,400,{error:'multipart form data required'});
   const boundary=match[1]||match[2];
   const chunks=[];let total=0,tooBig=false;
-  req.on('data',chunk=>{total+=chunk.length;if(total>26*1024*1024){tooBig=true;res.setHeader('Connection','close');if(!res.headersSent)send(res,413,{error:'audio file exceeds 24 MB'});return}if(!tooBig)chunks.push(chunk)});
+  req.on('data',chunk=>{total+=chunk.length;if(total>16*1024*1024){tooBig=true;res.setHeader('Connection','close');if(!res.headersSent)send(res,413,{error:'audio file exceeds 15 MB'});return}if(!tooBig)chunks.push(chunk)});
   req.on('end',async()=>{
    if(tooBig)return;
    try{
@@ -65,7 +65,7 @@ http.createServer((req,res)=>{try{
     const form=new FormData();
     form.append('file',new Blob([file],{type:fileType}),fileName);
     form.append('model','gpt-transcribe');
-    form.append('language','fr');
+    form.append('languages[]','fr');
     form.append('prompt','Réunion professionnelle en français. Vocabulaire possible : Alstom, CND, COFREND, MI20, RER NG, chaudronnerie, métallurgie, qualité industrielle.');
     const upstream=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+apiKey},body:form,signal:AbortSignal.timeout(180000)});
     const result=await upstream.json().catch(()=>({}));
