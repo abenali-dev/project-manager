@@ -47,7 +47,8 @@
       status('Recording in progress. Keep AppDel open and the screen awake.');
       timer = setInterval(() => {
         if ($('audioTimer')) $('audioTimer').textContent = formatTime(Date.now() - startedAt);
-        if (chunks.reduce((sum, part) => sum + part.size, 0) > MAX_BYTES) { status('Recording reached the 15 MB limit. Stopping now.'); stop(); }\n        if (Date.now() - startedAt > 90 * 60 * 1000) stop();
+        if (chunks.reduce((sum, part) => sum + part.size, 0) > MAX_BYTES) { status('Recording reached the 15 MB limit. Stopping now.'); stop(); }
+        if (Date.now() - startedAt > 90 * 60 * 1000) stop();
       }, 1000);
     } catch (error) {
       status(error?.name === 'NotAllowedError' ? 'Microphone access was denied.' : 'Unable to start recording: ' + (error.message || 'unknown error'));
