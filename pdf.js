@@ -1,25 +1,33 @@
 const PDFDocument=require('pdfkit'),path=require('path');
-const LOGO=path.join(__dirname,'public','appdel-mark.jpeg');
+const ALSTOM_LOGO=path.join(__dirname,'public','logo.png');
+const APPDEL_LOGO=path.join(__dirname,'public','appdel-mark.jpeg');
 const today=()=>new Date().toISOString().slice(0,10);
 const daysLeft=(d,reference=today())=>d?Math.round((new Date(d+'T00:00:00')-new Date(reference+'T00:00:00'))/864e5):null;
 const PAL=['#5b5bd6','#2fb170','#e8a33d','#d9534f','#3aa7c9','#a05bd6','#8a8f99','#e06aa0'];
 
 function header(doc,title,lines){
-  const right=doc.page.width-doc.page.margins.right;
-  try{doc.image(LOGO,right-42,22,{fit:[38,38],align:'center',valign:'center'})}catch{}
-  doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(16).text(title,doc.page.margins.left,34,{width:right-doc.page.margins.left-52,align:'right'});
+  const left=doc.page.margins.left,right=doc.page.width-doc.page.margins.right;
+  doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(16).text(title,left+52,34,{width:right-left-104,align:'center'});
   doc.font('Helvetica').fontSize(9).fillColor('#667');
-  doc.y=74;doc.x=doc.page.margins.left;
+  doc.y=74;doc.x=left;
   for(const l of lines)doc.text(l);
   doc.moveDown(.5);
-  doc.moveTo(doc.page.margins.left,doc.y).lineTo(right,doc.y).strokeColor('#1c2330').lineWidth(1.5).stroke();
+  doc.moveTo(left,doc.y).lineTo(right,doc.y).strokeColor('#1c2330').lineWidth(1.5).stroke();
   doc.moveDown(.6);
 }
 function footer(doc){
   const r=doc.bufferedPageRange();
-  for(let i=r.count>1&&doc.coverPage?1:0;i<r.count;i++){doc.switchToPage(i);doc.page.margins.bottom=0;doc.fontSize(8).fillColor('#889').font('Helvetica')
-    .text('by Abdelhadi BENALI',doc.page.margins.left,doc.page.height-26,{lineBreak:false})
-    .text(`Page ${i+(doc.coverPage?0:1)} / ${r.count-(doc.coverPage?1:0)}`,0,doc.page.height-26,{align:'right',width:doc.page.width-doc.page.margins.right,lineBreak:false})}
+  for(let i=0;i<r.count;i++){
+    doc.switchToPage(i);
+    const left=doc.page.margins.left,right=doc.page.width-doc.page.margins.right;
+    try{doc.image(ALSTOM_LOGO,left,22,{fit:[76,38],align:'center',valign:'center'})}catch{}
+    try{doc.image(APPDEL_LOGO,right-42,22,{fit:[38,38],align:'center',valign:'center'})}catch{}
+    if(i>0){
+      doc.fontSize(8).fillColor('#889').font('Helvetica')
+        .text('by Abdelhadi BENALI',left,doc.page.height-26,{lineBreak:false})
+        .text(`Page ${i} / ${r.count-1}`,0,doc.page.height-26,{align:'right',width:right,lineBreak:false});
+    }
+  }
 }
 function table(doc,cols,rows,opt={}){
   const x0=doc.page.margins.left,W=doc.page.width-x0-doc.page.margins.right,tot=cols.reduce((s,c)=>s+c.w,0);
@@ -68,7 +76,7 @@ const avg=l=>l.length?Math.round(l.reduce((s,a)=>s+a.progress,0)/l.length):0;
 function cover(doc,p){
   const W=doc.page.width,H=doc.page.height;
   doc.rect(0,0,W,14).fill('#1c2330');doc.rect(0,H-14,W,14).fill('#1c2330');
-  try{doc.image(LOGO,W-112,34,{fit:[76,76],align:'center',valign:'center'})}catch{}
+  
   doc.moveTo(W/2-40,200).lineTo(W/2+40,200).strokeColor('#5b5bd6').lineWidth(3).stroke();
   doc.fillColor('#667').font('Helvetica').fontSize(13).text('ACTION PLAN REPORT',0,225,{align:'center',width:W,characterSpacing:3});
   doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(34).text(p.name,80,262,{align:'center',width:W-160});
