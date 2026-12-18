@@ -1,5 +1,5 @@
 (() => {
-  const MAX_BYTES = 24 * 1024 * 1024;
+  const MAX_BYTES = 15 * 1024 * 1024;
   let recorder = null, stream = null, chunks = [], startedAt = 0, timer = null, blob = null;
   const $ = id => document.getElementById(id);
   const status = message => { const el = $('audioStatus'); if (el) el.textContent = message; };
@@ -35,7 +35,7 @@
         blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
         chunks = [];
         if (blob.size > MAX_BYTES) {
-          blob = null; status('Recording exceeds 24 MB. Please make a shorter recording.');
+          blob = null; status('Recording exceeds 15 MB. Please make a shorter recording.');
           setButtons(false, false); return;
         }
         $('audioTimer').textContent = formatTime(Date.now() - startedAt);
@@ -47,7 +47,7 @@
       status('Recording in progress. Keep AppDel open and the screen awake.');
       timer = setInterval(() => {
         if ($('audioTimer')) $('audioTimer').textContent = formatTime(Date.now() - startedAt);
-        if (chunks.reduce((sum, part) => sum + part.size, 0) > MAX_BYTES) { status('Recording reached the 24 MB limit. Stopping now.'); stop(); }\n        if (Date.now() - startedAt > 90 * 60 * 1000) stop();
+        if (chunks.reduce((sum, part) => sum + part.size, 0) > MAX_BYTES) { status('Recording reached the 15 MB limit. Stopping now.'); stop(); }\n        if (Date.now() - startedAt > 90 * 60 * 1000) stop();
       }, 1000);
     } catch (error) {
       status(error?.name === 'NotAllowedError' ? 'Microphone access was denied.' : 'Unable to start recording: ' + (error.message || 'unknown error'));
