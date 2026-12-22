@@ -29,7 +29,7 @@ h1{margin:0}.muted{color:#778}
 .hist+*{}
 .delay-badge{display:inline-block;background:#fff3c4;color:#7a5b00;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;white-space:nowrap}
 .left{white-space:nowrap}.left.d-red{color:#d62d20;font-weight:700;background:#fdecea}.left.d-yel{color:#7a5b00;background:#fff3c4}.left.d-grn{color:#1b7a46;background:#e3f6ec}
-aside{display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:8px 4px;background:transparent}.brand-mark{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:9px;background:#fff;color:#101D31;font:800 17px/1 Arial,sans-serif;letter-spacing:-2px}.brand-name{font:700 21px/1 Arial,sans-serif;letter-spacing:.02em;color:#fff}.plogo{height:46px;display:none}.print-brand{display:inline-block;font:800 26px/1 Arial,sans-serif;letter-spacing:.02em;color:#101D31}
+aside{display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:8px 4px;background:transparent}.brand-mark{display:block;flex:none;width:42px;height:42px;object-fit:contain;border-radius:9px;background:#fff}.brand-name{font:700 21px/1 Arial,sans-serif;letter-spacing:.02em;color:#fff}.plogo{height:46px;display:none}.print-brand{display:inline-block;font:800 26px/1 Arial,sans-serif;letter-spacing:.02em;color:#101D31}
 .wm,.pwm{font:800 26px/1 Arial,sans-serif;letter-spacing:.14em;color:#fff}.by{margin-top:auto;padding-top:18px;font-size:12px;color:#9aa3b8}
 .phead{display:none}
 @media print{.plogo{display:block}.phead{display:block;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #1c2330}.pwm{color:#1c2330}.phead h2{margin:8px 0 0}.phead p{margin:2px 0;color:#667}.noprint2{display:none}
@@ -84,9 +84,9 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
 }
 </style></head><body>
 <style>#loginBox{position:fixed;inset:0;background:#f4f6f8;display:flex;align-items:center;justify-content:center;z-index:99}#loginBox[hidden],#logoutBtn[hidden]{display:none}#loginBox form{background:#fff;padding:24px;border-radius:8px;width:300px;display:grid;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.1)}#loginBox input{padding:8px;font-size:16px}#loginErr{color:#b00020;min-height:1em;margin:0}</style>
-<div id=loginBox hidden><form onsubmit="doLogin(event)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span class=brand-mark style="background:#101D31;color:#fff">AB</span><strong style="font-size:22px;color:#101D31">AppDel</strong></div><h2 style="margin:0">Sign in</h2><input id=lu name=username autocomplete=username placeholder=Username required><input id=lp type=password name=password autocomplete=current-password placeholder=Password required><button>Sign in</button><p id=loginErr></p></form></div>
+<div id=loginBox hidden><form onsubmit="doLogin(event)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><img class=brand-mark src=/appdel-mark.jpeg alt="AppDel"><strong style="font-size:22px;color:#101D31">AppDel</strong></div><h2 style="margin:0">Sign in</h2><input id=lu name=username autocomplete=username placeholder=Username required><input id=lp type=password name=password autocomplete=current-password placeholder=Password required><button>Sign in</button><p id=loginErr></p></form></div>
 <button id=logoutBtn hidden onclick="doLogout()" style="position:fixed;top:8px;right:8px;z-index:50">Log out</button>
-<aside><div class=brand><span class=brand-mark>AB</span><span class=brand-name>AppDel</span></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
+<aside><div class=brand><img class=brand-mark src=/appdel-mark.jpeg alt="AppDel"><span class=brand-name>AppDel</span></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
 <main id=main></main>
 <script>
 let P=[],C=[],cur=null,tab='plan',q='',msel=null;const $=s=>document.querySelector(s);
