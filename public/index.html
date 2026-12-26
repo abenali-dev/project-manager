@@ -122,7 +122,13 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
  .mobile-empty{padding:24px;background:white;border-radius:14px;color:#667085}
  #main>h1{font-size:24px}
 }
+
+#appdelSplash{position:fixed;inset:0;z-index:200;background:#f8f7f3;display:flex;align-items:center;justify-content:center;opacity:1;visibility:visible;transition:opacity .25s ease,visibility .25s ease}
+#appdelSplash.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#appdelSplash img{width:min(72vw,240px);height:auto;display:block}
+@media(prefers-reduced-motion:reduce){#appdelSplash{transition:none}}
 </style></head><body>
+<div id="appdelSplash" aria-label="Loading AppDel"><img src="/appdel-loading.gif" alt="AppDel loading"></div>
 <style>#loginBox{position:fixed;inset:0;background:#f4f6f8;display:flex;align-items:center;justify-content:center;z-index:99}#loginBox[hidden],#logoutBtn[hidden]{display:none}#loginBox form{background:#fff;padding:24px;border-radius:8px;width:300px;display:grid;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.1)}#loginBox input{padding:8px;font-size:16px}#loginErr{color:#b00020;min-height:1em;margin:0}</style>
 <div id=loginBox hidden><form onsubmit="doLogin(event)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><img class=brand-mark src=/appdel-mark.jpeg alt="AppDel"><strong style="font-size:22px;color:#101D31">AppDel</strong></div><h2 style="margin:0">Sign in</h2><input id=lu name=username autocomplete=username placeholder=Username required><input id=lp type=password name=password autocomplete=current-password placeholder=Password required><button>Sign in</button><p id=loginErr></p></form></div>
 <button id=logoutBtn hidden onclick="doLogout()" style="position:fixed;top:8px;right:8px;z-index:50">Log out</button>
@@ -133,11 +139,12 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
 let P=[],C=[],cur=null,tab='plan',q='',msel=null;const $=s=>document.querySelector(s);
 const api=(m,u,b)=>fetch('/api'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>{if(r.status===401){showLogin();return new Promise(()=>{})}return r.json()});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function showLogin(){document.getElementById('loginBox').hidden=false;document.getElementById('logoutBtn').hidden=true;document.getElementById('lp').value='';setTimeout(()=>document.getElementById('lu').focus(),0)}
-async function init(){const s=await fetch('/api/session').then(r=>r.json());if(!s.authenticated)return showLogin();document.getElementById('loginBox').hidden=true;document.getElementById('logoutBtn').hidden=false;if(window.matchMedia('(max-width:700px)').matches)tab='projects';load()}
+function hideSplash(){const el=document.getElementById('appdelSplash');if(el)el.classList.add('hidden')}
+function showLogin(){hideSplash();document.getElementById('loginBox').hidden=false;document.getElementById('logoutBtn').hidden=true;document.getElementById('lp').value='';setTimeout(()=>document.getElementById('lu').focus(),0)}
+async function init(){try{const s=await fetch('/api/session').then(r=>r.json());if(!s.authenticated)return showLogin();document.getElementById('loginBox').hidden=true;document.getElementById('logoutBtn').hidden=false;if(window.matchMedia('(max-width:700px)').matches)tab='projects';await load()}catch(e){showLogin()}finally{hideSplash()}}
 async function doLogin(e){e.preventDefault();const err=document.getElementById('loginErr');err.textContent='';const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('lu').value,password:document.getElementById('lp').value})});if(r.ok)return init();err.textContent=r.status===429?'Too many attempts. Try again later.':'Wrong username or password.'}
 async function doLogout(){await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'}});showLogin()}
-async function load(){P=await api('GET','');C=await api('GET','/contacts');if(!P.find(p=>p.id===cur))cur=P[0]?.id;render()}
+async function load(){P=await api('GET','');C=await api('GET','/contacts');if(!P.find(p=>p.id===cur))cur=P[0]?.id;render();hideSplash()}
 async function addP(){const n=$('#pn').value.trim();if(!n)return;const p=await api('POST','',{name:n,description:$('#pd').value,responsible:$('#pr').value,country:$('#pk').value});cur=p.id;tab='plan';load()}
 async function updP(i,k,v){await api('PUT','/'+i,{[k]:v});load()}
 function safeMeetingStyle(value){const ok=[];for(const part of value.split(';')){const i=part.indexOf(':');if(i<0)continue;const key=part.slice(0,i).trim().toLowerCase(),v=part.slice(i+1).trim();if((key==='color'||key==='background-color')&&(/^#[0-9a-f]{3,8}$/i.test(v)||/^[a-z]{3,20}$/i.test(v)||v.startsWith('rgb(')&&/^[rgb(0-9,% )]+$/i.test(v)))ok.push(`${key}:${v}`);else if(key==='font-family'&&['Arial','Georgia','Times New Roman','Verdana','Courier New','Trebuchet MS'].includes(v.replace(/["']/g,'')))ok.push(`${key}:${v}`);else if(key==='font-size'&&/^(?:[6-9]|[1-6][0-9]|7[0-2])(?:px|pt)$/i.test(v))ok.push(`${key}:${v}`);else if(key==='text-align'&&['left','center','right','justify'].includes(v.toLowerCase()))ok.push(`${key}:${v.toLowerCase()}`)}return ok.join(';')}
