@@ -128,7 +128,7 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
 #appdelSplash img{width:min(72vw,240px);height:auto;display:block}
 @media(prefers-reduced-motion:reduce){#appdelSplash{transition:none}}
 </style></head><body>
-<div id="appdelSplash" aria-label="Loading AppDel"><img src="/appdel-loading.gif" alt="AppDel loading"></div>
+<div id="appdelSplash" aria-label="Loading AppDel"><img src="/appdel-loading.gif" alt="AppDel loading" onerror="this.onerror=null;this.src='/appdel-mark.jpeg'"></div>
 <style>#loginBox{position:fixed;inset:0;background:#f4f6f8;display:flex;align-items:center;justify-content:center;z-index:99}#loginBox[hidden],#logoutBtn[hidden]{display:none}#loginBox form{background:#fff;padding:24px;border-radius:8px;width:300px;display:grid;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.1)}#loginBox input{padding:8px;font-size:16px}#loginErr{color:#b00020;min-height:1em;margin:0}</style>
 <div id=loginBox hidden><form onsubmit="doLogin(event)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><img class=brand-mark src=/appdel-mark.jpeg alt="AppDel"><strong style="font-size:22px;color:#101D31">AppDel</strong></div><h2 style="margin:0">Sign in</h2><input id=lu name=username autocomplete=username placeholder=Username required><input id=lp type=password name=password autocomplete=current-password placeholder=Password required><button>Sign in</button><p id=loginErr></p></form></div>
 <button id=logoutBtn hidden onclick="doLogout()" style="position:fixed;top:8px;right:8px;z-index:50">Log out</button>
