@@ -86,20 +86,21 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
 /* AppDel mobile navigation */
 .mobile-nav,.mobile-settings{display:none}
 @media(max-width:700px){
- body{display:block;height:100dvh;min-height:100dvh;padding-top:68px;padding-bottom:78px;overflow:hidden}
- aside{position:fixed;z-index:40;top:0;left:0;right:0;height:68px;width:100%;padding:10px 16px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;background:#101D31;box-shadow:0 2px 12px #0002}
+ body{display:block;height:100dvh;min-height:100dvh;padding:0;overflow:hidden}
+ aside{position:fixed;z-index:50;top:0;left:0;right:0;height:calc(68px + env(safe-area-inset-top));width:100%;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;background:#101D31;box-shadow:0 2px 12px #0002}
  aside .brand{margin:0;padding:0;max-width:none;grid-column:auto}
  aside .brand-mark{width:42px;height:42px}
  aside .brand-name{display:inline;color:#fff}
  aside h2,#list,.by{display:none!important}
  .mobile-settings{display:block;position:relative}
  .mobile-settings>button{width:42px;height:42px;padding:0;border-radius:12px;background:#ffffff1a;color:white;font-size:23px}
+ #logoutBtn{display:none!important}
  .settings-menu{display:none;position:absolute;right:0;top:50px;width:235px;padding:8px;background:#fff;color:#172235;border-radius:14px;box-shadow:0 8px 30px #0003;z-index:60}
  .settings-menu.open{display:block}
  .settings-menu button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 10px;text-align:left;background:#fff;color:#172235;border-radius:9px}
  .settings-menu button:active{background:#eef2f8}
- main{height:100%;overflow:auto;padding:18px 14px 24px}
- .mobile-nav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;z-index:45;bottom:0;left:0;right:0;height:78px;padding:7px 10px max(7px,env(safe-area-inset-bottom));background:#101D31;color:white;box-shadow:0 -4px 18px #0002}
+ main{position:fixed;top:calc(68px + env(safe-area-inset-top));bottom:calc(78px + env(safe-area-inset-bottom));left:0;right:0;width:100%;height:auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:18px 14px 24px}
+ .mobile-nav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;z-index:55;bottom:0;left:0;right:0;height:calc(78px + env(safe-area-inset-bottom));padding:7px 10px max(7px,env(safe-area-inset-bottom));background:#101D31;color:white;box-shadow:0 -4px 18px #0002}
  .mobile-nav button{background:transparent;color:#dce4f2;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;font-size:12px}
  .mobile-nav button .nav-ico{font-size:22px;line-height:1}
  .mobile-nav button.active{background:#293e65;color:white;font-weight:700}
@@ -125,7 +126,7 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
 <style>#loginBox{position:fixed;inset:0;background:#f4f6f8;display:flex;align-items:center;justify-content:center;z-index:99}#loginBox[hidden],#logoutBtn[hidden]{display:none}#loginBox form{background:#fff;padding:24px;border-radius:8px;width:300px;display:grid;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.1)}#loginBox input{padding:8px;font-size:16px}#loginErr{color:#b00020;min-height:1em;margin:0}</style>
 <div id=loginBox hidden><form onsubmit="doLogin(event)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><img class=brand-mark src=/appdel-mark.jpeg alt="AppDel"><strong style="font-size:22px;color:#101D31">AppDel</strong></div><h2 style="margin:0">Sign in</h2><input id=lu name=username autocomplete=username placeholder=Username required><input id=lp type=password name=password autocomplete=current-password placeholder=Password required><button>Sign in</button><p id=loginErr></p></form></div>
 <button id=logoutBtn hidden onclick="doLogout()" style="position:fixed;top:8px;right:8px;z-index:50">Log out</button>
-<aside><div class=brand><img class=brand-mark src=/appdel-mark.jpeg alt="AppDel"><span class=brand-name>AppDel</span></div><div class=mobile-settings><button aria-label="Settings" onclick="toggleSettings()">⚙</button><div class=settings-menu id=settingsMenu><button onclick="tab='params';closeSettings();render()">⚙️ <span>Projects parameters</span></button><button onclick="tab='contacts';closeSettings();render()">♙ <span>Participants &amp; email</span></button></div></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
+<aside><div class=brand><img class=brand-mark src=/appdel-mark.jpeg alt="AppDel"><span class=brand-name>AppDel</span></div><div class=mobile-settings><button aria-label="Settings" onclick="toggleSettings()">⚙</button><div class=settings-menu id=settingsMenu><button onclick="tab='params';closeSettings();render()">⚙️ <span>Projects parameters</span></button><button onclick="tab='contacts';closeSettings();render()">♙ <span>Participants &amp; email</span></button><button onclick="closeSettings();doLogout()">↪ <span>Log out</span></button></div></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
 <main id=main></main>
 <nav class=mobile-nav aria-label="Main navigation"><button id=navProjects onclick="tab='projects';render()"><span class=nav-ico>▱</span><span>Projects</span></button><button id=navMeeting onclick="tab='meeting';render()"><span class=nav-ico>♧</span><span>Meeting module</span></button><button id=navReports onclick="tab='reports';render()"><span class=nav-ico>▤</span><span>Global report</span></button></nav>
 <script>
