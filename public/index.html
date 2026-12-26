@@ -82,18 +82,58 @@ td.left.d-done{color:#14693a;background:#c9efd8}td.left.d-none{color:#889}
  .editor-toolbar select{max-width:130px;flex:1}
  .meeting-actions button{width:100%}
 }
+
+/* AppDel mobile navigation */
+.mobile-nav,.mobile-settings{display:none}
+@media(max-width:700px){
+ body{display:block;height:100dvh;min-height:100dvh;padding-top:68px;padding-bottom:78px;overflow:hidden}
+ aside{position:fixed;z-index:40;top:0;left:0;right:0;height:68px;width:100%;padding:10px 16px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;background:#101D31;box-shadow:0 2px 12px #0002}
+ aside .brand{margin:0;padding:0;max-width:none;grid-column:auto}
+ aside .brand-mark{width:42px;height:42px}
+ aside .brand-name{display:inline;color:#fff}
+ aside h2,#list,.by{display:none!important}
+ .mobile-settings{display:block;position:relative}
+ .mobile-settings>button{width:42px;height:42px;padding:0;border-radius:12px;background:#ffffff1a;color:white;font-size:23px}
+ .settings-menu{display:none;position:absolute;right:0;top:50px;width:235px;padding:8px;background:#fff;color:#172235;border-radius:14px;box-shadow:0 8px 30px #0003;z-index:60}
+ .settings-menu.open{display:block}
+ .settings-menu button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 10px;text-align:left;background:#fff;color:#172235;border-radius:9px}
+ .settings-menu button:active{background:#eef2f8}
+ main{height:100%;overflow:auto;padding:18px 14px 24px}
+ .mobile-nav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;z-index:45;bottom:0;left:0;right:0;height:78px;padding:7px 10px max(7px,env(safe-area-inset-bottom));background:#101D31;color:white;box-shadow:0 -4px 18px #0002}
+ .mobile-nav button{background:transparent;color:#dce4f2;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;font-size:12px}
+ .mobile-nav button .nav-ico{font-size:22px;line-height:1}
+ .mobile-nav button.active{background:#293e65;color:white;font-weight:700}
+ .project-cards{display:grid;gap:14px}
+ .project-card{background:white;border-radius:18px;padding:16px;box-shadow:0 4px 14px #17223514;border:1px solid #e8ebf1;cursor:pointer}
+ .project-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+ .project-card h2{margin:0;font-size:21px}
+ .project-card .muted{margin:3px 0 12px}
+ .project-card .bar{margin:12px 0 8px;height:9px}
+ .project-card .milestone-strip{display:flex;gap:7px;overflow-x:auto;padding:4px 0 2px}
+ .project-card .milestone-strip .mc{min-width:120px;padding:8px;border-radius:11px}
+ .project-card .milestone-strip .md{font-size:10px}
+ .project-card .milestone-strip .mn{font-size:12px}
+ .project-card .milestone-strip .mt{font-size:11px}
+ .project-card .project-meta{font-size:13px;color:#667085}
+ .project-card .project-progress{font-size:14px;color:#667085}
+ .project-card .project-progress b{color:#172235}
+ .mobile-page-title{font-size:27px;margin:2px 0 16px}
+ .mobile-empty{padding:24px;background:white;border-radius:14px;color:#667085}
+ #main>h1{font-size:24px}
+}
 </style></head><body>
 <style>#loginBox{position:fixed;inset:0;background:#f4f6f8;display:flex;align-items:center;justify-content:center;z-index:99}#loginBox[hidden],#logoutBtn[hidden]{display:none}#loginBox form{background:#fff;padding:24px;border-radius:8px;width:300px;display:grid;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.1)}#loginBox input{padding:8px;font-size:16px}#loginErr{color:#b00020;min-height:1em;margin:0}</style>
 <div id=loginBox hidden><form onsubmit="doLogin(event)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><img class=brand-mark src=/appdel-mark.jpeg alt="AppDel"><strong style="font-size:22px;color:#101D31">AppDel</strong></div><h2 style="margin:0">Sign in</h2><input id=lu name=username autocomplete=username placeholder=Username required><input id=lp type=password name=password autocomplete=current-password placeholder=Password required><button>Sign in</button><p id=loginErr></p></form></div>
 <button id=logoutBtn hidden onclick="doLogout()" style="position:fixed;top:8px;right:8px;z-index:50">Log out</button>
-<aside><div class=brand><img class=brand-mark src=/appdel-mark.jpeg alt="AppDel"><span class=brand-name>AppDel</span></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
+<aside><div class=brand><img class=brand-mark src=/appdel-mark.jpeg alt="AppDel"><span class=brand-name>AppDel</span></div><div class=mobile-settings><button aria-label="Settings" onclick="toggleSettings()">⚙</button><div class=settings-menu id=settingsMenu><button onclick="tab='params';closeSettings();render()">⚙️ <span>Projects parameters</span></button><button onclick="tab='contacts';closeSettings();render()">♙ <span>Participants &amp; email</span></button></div></div><h2>Projects</h2><div id=list></div><div class=by>by Abdelhadi BENALI</div></aside>
 <main id=main></main>
+<nav class=mobile-nav aria-label="Main navigation"><button id=navProjects onclick="tab='projects';render()"><span class=nav-ico>▱</span><span>Projects</span></button><button id=navMeeting onclick="tab='meeting';render()"><span class=nav-ico>♧</span><span>Meeting module</span></button><button id=navReports onclick="tab='reports';render()"><span class=nav-ico>▤</span><span>Global report</span></button></nav>
 <script>
 let P=[],C=[],cur=null,tab='plan',q='',msel=null;const $=s=>document.querySelector(s);
 const api=(m,u,b)=>fetch('/api'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>{if(r.status===401){showLogin();return new Promise(()=>{})}return r.json()});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function showLogin(){document.getElementById('loginBox').hidden=false;document.getElementById('logoutBtn').hidden=true;document.getElementById('lp').value='';setTimeout(()=>document.getElementById('lu').focus(),0)}
-async function init(){const s=await fetch('/api/session').then(r=>r.json());if(!s.authenticated)return showLogin();document.getElementById('loginBox').hidden=true;document.getElementById('logoutBtn').hidden=false;load()}
+async function init(){const s=await fetch('/api/session').then(r=>r.json());if(!s.authenticated)return showLogin();document.getElementById('loginBox').hidden=true;document.getElementById('logoutBtn').hidden=false;if(window.matchMedia('(max-width:700px)').matches)tab='projects';load()}
 async function doLogin(e){e.preventDefault();const err=document.getElementById('loginErr');err.textContent='';const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('lu').value,password:document.getElementById('lp').value})});if(r.ok)return init();err.textContent=r.status===429?'Too many attempts. Try again later.':'Wrong username or password.'}
 async function doLogout(){await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'}});showLogin()}
 async function load(){P=await api('GET','');C=await api('GET','/contacts');if(!P.find(p=>p.id===cur))cur=P[0]?.id;render()}
@@ -169,9 +209,18 @@ function reportsView(){
  <table><tr><th>Project<th>Planning status<th>Actions<th>Completed (100%)<th>% of advancement</tr>${R.map(x=>`<tr><td>${esc(x.n)}<td>${x.late?'<span class=delay-badge>Delayed</span>':'On track'}<td>${x.c}<td>${x.d}<td>${x.pc}%</tr>`).join('')||'<tr><td colspan=5 class=muted>No project.</tr>'}</table>
  <div class=charts>${chart('Number of actions per project','c',Math.max(1,...R.map(x=>x.c)),'')}${chart('% of advancement per project','pc',100,'%')}</div>
  <h2 style="margin-top:28px">Per actor</h2>${actors||'<p class=muted>No actions yet.</p>'}`}
+function toggleSettings(){$('#settingsMenu').classList.toggle('open')}
+function closeSettings(){$('#settingsMenu').classList.remove('open')}
+function mobileNav(){const m=window.matchMedia('(max-width:700px)').matches;const active=tab==='meeting'?'navMeeting':tab==='reports'?'navReports':'navProjects';['navProjects','navMeeting','navReports'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('active',m&&id===active)})}
+function projectsView(){
+ const cards=P.map(p=>{const A=p.actions||[],pct=A.length?Math.round(A.reduce((n,a)=>n+(Number(a.progress)||0),0)/A.length):0,d=A.filter(a=>a.progress>=100).length;
+ return `<article class=project-card onclick="cur='${p.id}';tab='plan';q='';render()"><div class=project-card-head><div><h2>${esc(p.name)}</h2><p class=muted>${esc(p.description||'')}</p></div><b>›</b></div><div class=project-meta>Responsible: <b>${esc(p.responsible||'-')}</b> &nbsp;|&nbsp; Country: <b>${esc(p.country||'-')}</b></div><div class=bar><i style="width:${pct}%"></i></div><div class=project-progress>Overall advancement: <b>${pct}%</b> · ${d}/${A.length} actions done</div><div class=milestone-strip>${milestonesBlock(p)}</div></article>`
+ }).join('');
+ $('#main').innerHTML=`<h1 class=mobile-page-title>Projects</h1><div class=project-cards>${cards||'<div class=mobile-empty>No projects yet. Open settings to create your first project.</div>'}</div>`;
+}
 function list(){$('#list').innerHTML=`<div class="proj ${tab==='params'?'on':''}" onclick="tab='params';render()"><img class=ico src=/gear.png alt="">Project parameters</div><div class="proj ${tab==='reports'?'on':''}" onclick="tab='reports';render()"><img class=ico src=/report-icon.png alt="">Global report</div><div class="proj ${tab==='contacts'?'on':''}" onclick="tab='contacts';render()"><img class=ico src=/participants.png alt="">Participants &amp; emails</div><div class="proj ${tab==='meeting'?'on':''}" onclick="tab='meeting';render()"><img class=meeting-logo src=/meeting-icon.png alt="">Meeting module</div><hr style="border-color:#2e3a52">`+P.map(p=>{const d=p.actions.filter(a=>a.progress>=100).length;return `<div class="proj ${p.id===cur&&tab==='plan'?'on':''}" onclick="cur='${p.id}';tab='plan';q='';render()">${esc(p.name)}${projectDelayed(p)?'<b class=delay-badge>Planning delayed</b>':''}<small>${d}/${p.actions.length} actions done</small></div>`}).join('')}
 function render(){
- list();if(tab==='params')return paramsView();if(tab==='reports')return reportsView();if(tab==='contacts')return contactsView();if(tab==='meeting')return meetingView();
+ list();mobileNav();if(tab==='projects'&&window.matchMedia('(max-width:700px)').matches)return projectsView();if(tab==='params')return paramsView();if(tab==='reports')return reportsView();if(tab==='contacts')return contactsView();if(tab==='meeting')return meetingView();
  const p=P.find(x=>x.id===cur);if(!p){$('#main').innerHTML='<h1>Welcome</h1><p class=muted>Create a project on the left to start an action plan.</p>';return}
  const A=p.actions,pct=A.length?Math.round(A.reduce((s,a)=>s+a.progress,0)/A.length):0;
  const names=[...new Set([...C.map(c=>c.name),...A.map(a=>a.responsible).filter(Boolean)])];
