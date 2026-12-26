@@ -1,0 +1,20 @@
+
+{
+  "name": "AppDel",
+  "short_name": "AppDel",
+  "description": "Gestion personnelle de projets",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f5f7",
+  "theme_color": "#101D31",
+  "icons": [
+    {
+      "src": "/appdel-mark.jpeg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

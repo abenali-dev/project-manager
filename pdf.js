@@ -1,24 +1,33 @@
 const PDFDocument=require('pdfkit'),path=require('path');
-const LOGO=path.join(__dirname,'public','logo.png');
+const ALSTOM_LOGO=path.join(__dirname,'public','logo.png');
+const APPDEL_LOGO=path.join(__dirname,'public','appdel-mark.jpeg');
 const today=()=>new Date().toISOString().slice(0,10);
 const daysLeft=(d,reference=today())=>d?Math.round((new Date(d+'T00:00:00')-new Date(reference+'T00:00:00'))/864e5):null;
 const PAL=['#5b5bd6','#2fb170','#e8a33d','#d9534f','#3aa7c9','#a05bd6','#8a8f99','#e06aa0'];
 
 function header(doc,title,lines){
-  try{doc.image(LOGO,doc.page.margins.left,28,{height:40})}catch{}
-  doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(16).text(title,0,34,{align:'right',width:doc.page.width-doc.page.margins.right});
+  const left=doc.page.margins.left,right=doc.page.width-doc.page.margins.right;
+  doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(16).text(title,left+52,34,{width:right-left-104,align:'center'});
   doc.font('Helvetica').fontSize(9).fillColor('#667');
-  doc.y=74;doc.x=doc.page.margins.left;
+  doc.y=74;doc.x=left;
   for(const l of lines)doc.text(l);
   doc.moveDown(.5);
-  doc.moveTo(doc.page.margins.left,doc.y).lineTo(doc.page.width-doc.page.margins.right,doc.y).strokeColor('#1c2330').lineWidth(1.5).stroke();
+  doc.moveTo(left,doc.y).lineTo(right,doc.y).strokeColor('#1c2330').lineWidth(1.5).stroke();
   doc.moveDown(.6);
 }
 function footer(doc){
   const r=doc.bufferedPageRange();
-  for(let i=r.count>1&&doc.coverPage?1:0;i<r.count;i++){doc.switchToPage(i);doc.page.margins.bottom=0;doc.fontSize(8).fillColor('#889').font('Helvetica')
-    .text('by Abdelhadi BENALI',doc.page.margins.left,doc.page.height-26,{lineBreak:false})
-    .text(`Page ${i+(doc.coverPage?0:1)} / ${r.count-(doc.coverPage?1:0)}`,0,doc.page.height-26,{align:'right',width:doc.page.width-doc.page.margins.right,lineBreak:false})}
+  for(let i=0;i<r.count;i++){
+    doc.switchToPage(i);
+    const left=doc.page.margins.left,right=doc.page.width-doc.page.margins.right;
+    try{doc.image(ALSTOM_LOGO,left,22,{fit:[76,38],align:'center',valign:'center'})}catch{}
+    try{doc.image(APPDEL_LOGO,right-42,22,{fit:[38,38],align:'center',valign:'center'})}catch{}
+    if(i>0){
+      doc.fontSize(8).fillColor('#889').font('Helvetica')
+        .text('by Abdelhadi BENALI',left,doc.page.height-26,{lineBreak:false})
+        .text(`Page ${i} / ${r.count-1}`,0,doc.page.height-26,{align:'right',width:right,lineBreak:false});
+    }
+  }
 }
 function table(doc,cols,rows,opt={}){
   const x0=doc.page.margins.left,W=doc.page.width-x0-doc.page.margins.right,tot=cols.reduce((s,c)=>s+c.w,0);
@@ -67,7 +76,7 @@ const avg=l=>l.length?Math.round(l.reduce((s,a)=>s+a.progress,0)/l.length):0;
 function cover(doc,p){
   const W=doc.page.width,H=doc.page.height;
   doc.rect(0,0,W,14).fill('#1c2330');doc.rect(0,H-14,W,14).fill('#1c2330');
-  try{doc.image(LOGO,(W-260)/2,70,{fit:[260,90],align:'center'})}catch{}
+  
   doc.moveTo(W/2-40,200).lineTo(W/2+40,200).strokeColor('#5b5bd6').lineWidth(3).stroke();
   doc.fillColor('#667').font('Helvetica').fontSize(13).text('ACTION PLAN REPORT',0,225,{align:'center',width:W,characterSpacing:3});
   doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(34).text(p.name,80,262,{align:'center',width:W-160});
@@ -77,7 +86,7 @@ function cover(doc,p){
   doc.fillColor('#1c2330').font('Helvetica-Bold').fontSize(14).text('Abdelhadi BENALI',0,H-98,{align:'center',width:W});
 }
 function projectPdf(p,q=''){
-  const doc=new PDFDocument({size:'A4',layout:'landscape',margin:36,bufferPages:true});
+  const doc=new PDFDocument({size:'A4',layout:'landscape',margins:{top:72,bottom:36,left:36,right:36},bufferPages:true});
   const A=p.actions.filter(a=>(a.subject||'').toLowerCase().includes(q.toLowerCase()));
   cover(doc,p);doc.coverPage=true;doc.addPage();
   const late=(p.milestones||[]).some(m=>!m.done&&daysLeft(m.date)<0);
@@ -113,7 +122,7 @@ function projectPdf(p,q=''){
   footer(doc);doc.end();return doc;
 }
 function globalPdf(projects){
-  const doc=new PDFDocument({size:'A4',layout:'landscape',margin:36,bufferPages:true});
+  const doc=new PDFDocument({size:'A4',layout:'landscape',margins:{top:72,bottom:36,left:36,right:36},bufferPages:true});
   const all=projects.flatMap(p=>p.actions);
   header(doc,'Global report',[`Generated on ${today()}   |   ${projects.length} project(s)   |   ${all.length} action(s)   |   Overall advancement: ${avg(all)}%`]);
   table(doc,[{h:'Project',w:16},{h:'Responsible',w:10},{h:'Country',w:8},{h:'Actions',w:6},{h:'Completed (100%)',w:9},{h:'% of advancement',w:9},{h:'Planning status',w:10}],
